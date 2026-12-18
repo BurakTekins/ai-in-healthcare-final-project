@@ -4,7 +4,7 @@ AI in Healthcare final project.
 
 ## 1. What this project is
 
-We replicate the main experiments of the paper **"Deep Reinforcement Learning for Closed-Loop Blood Glucose Control"** in a simulated type 1 diabetes setting. We rebuild the simulation environment, the clinical baseline controllers and the deep reinforcement learning (RL) agent. We then train and evaluate them with the paper's protocol and compare our numbers with the paper's.
+We replicate the main experiments of the paper **"Deep Reinforcement Learning for Closed-Loop Blood Glucose Control"** in a simulated type 1 diabetes setting. We integrate the authors' RL4BG simulator, baseline controllers and deep reinforcement learning (RL) agent. We compare our results with the paper's findings, then evaluate the trained RL-Scratch models with 20% more carbohydrates per meal (T16).
 
 The goal is a careful, honest replication. We report where our results agree with the paper, where they differ and why, and every place where we changed the setup (for example a smaller patient set because of compute).
 
@@ -40,8 +40,8 @@ The paper asks whether a deep RL agent, trained per patient in a simulator, can 
 - Framed as a partially observable MDP. The true 13-dimensional simulator state is hidden.
 - **Observation:** the last 4 hours (48 steps) of CGM readings and of the agent's own insulin doses.
 - **Action:** an insulin dose each step. The network output passes through `tanh`; the negative part of the range means "no insulin", and the output is scaled per patient by `ω_b = 43.2 × basal rate`.
-- **Reward:** negative Magni risk, `r_t = -risk(b_t)`, with `risk(b) = 10 · (c0 · (ln(b)^c1 − c2))^2`, `c0 = 3.35506`, `c1 = 0.8353`, `c2 = 3.7932`.
-- **Termination:** episode ends with a penalty of −1e5 if glucose goes below 10 mg/dL or above 1,000 mg/dL.
+- **Reward:** negative Magni risk, `r_t = -risk(b_t)`, with `risk(b) = 10 · (c0 · (ln(b)^c1 − c2))^2`, `c0 = 3.35506`, `c1 = 0.8353`, `c2 = 3.7932`. Our replication uses the released code’s `c0 = 3.5506` for reward and evaluation (D011).
+- **Termination:** Standard training subtracts 100,000 when BG falls below 10 or exceeds 1,000 mg/dL. Evaluation continues for the full horizon so failures below 5 mg/dL remain observable.
 - **Discount:** γ = 0.99.
 
 ### RL agent
@@ -50,7 +50,7 @@ The paper asks whether a deep RL agent, trained per patient in a simulator, can 
 - Huber loss for the temporal-difference error. At test time the agent uses the mean action.
 - Adam optimizer, learning rate 3e-4, batch size 256, replay buffer of 1e6 transitions.
 - Training: 300 epochs from scratch, each epoch 20 simulated days; 10-day validation run after each epoch.
-- **Checkpoint selection:** drop epochs whose validation glucose leaves the safe range (the paper uses a 30 mg/dL lower bound), then keep the epoch with the lowest validation risk.
+- **Checkpoint selection:** Use the released selector with its fallback (D006). Compare it with the strict paper rule, which minimizes risk within 30–1,000 mg/dL.
 
 ### Methods compared
 | Name | What it is | Needs meal announcements |
@@ -66,7 +66,7 @@ The paper asks whether a deep RL agent, trained per patient in a simulator, can 
 ### Evaluation protocol
 - 3 training seeds per method and patient.
 - Test: 100 independent 10-day rollouts per seed. Training, validation and test random seeds never overlap.
-- Metrics: median Magni risk per 10-day rollout (with IQR), % time euglycemic (70–180 mg/dL), % time hypoglycemic (< 70 mg/dL), % time hyperglycemic (> 180 mg/dL), catastrophic failure rate (minimum glucose < 5 mg/dL).
+- Metrics: mean Magni risk per 10-day rollout, summarized by the median and IQR across rollouts, % time euglycemic (70–180 mg/dL), % time hypoglycemic (< 70 mg/dL), % time hyperglycemic (> 180 mg/dL), catastrophic failure rate (minimum glucose < 5 mg/dL).
 - Statistics: Mood's median test for continuous metrics, binomial test for failure rates.
 
 ### Paper's headline results (Table 1, all 30 patients)
@@ -94,7 +94,7 @@ Main claims we test:
 | E1 | Baselines BB, PID, PID-MA on all patients | Table 1 rows, Tables 4–5 (PID gains) | Core |
 | E2 | RL-Scratch vs PID (no meal announcements) | Table 1, Figure 2 | Core (patient subset) |
 | E3 | RL-MA vs BB and PID-MA (with meal announcements) | Table 1, Figure 3 | Core (patient subset) |
-| E4 | Checkpoint selection comparison (final epoch vs min risk vs min risk with 30 mg/dL floor) | Figure 5b | Core (uses E2 training logs) |
+| E4 | Compare final epoch, minimum risk and strict safety filtering alongside the released selector (D006) | Figure 5b | Core (uses E2 training logs) |
 | E5 | RL-Trans: pre-train on one patient per age group, fine-tune on others; failure rate and risk vs fine-tuning epochs | Table 1, Figure 6 | Core (patient subset) |
 | E6 | RL-Oracle with true simulator state | Table 1 | Stretch |
 | E7 | Full scale: all 30 patients × 3 seeds for every RL method | Table 1, Table 2 | Stretch |
@@ -108,13 +108,19 @@ Main claims we test:
 - Figure 5: training/validation curve for one patient, and failure rate by checkpoint selection rule.
 - Figure 6 (core if time allows, otherwise stretch): share of test rollouts beating median PID vs number of patient-specific training epochs.
 
+### Effect of 20% more carbohydrates per meal (T16)
+
+How does a trained RL-Scratch model perform when every meal and snack contains 20% more carbohydrates? For each of the six target patients, compare the original intake with the increased intake using the same trained model, meal times and test seeds. No retraining is required.
+
+Report changes in mean glucose, time in range, time above range and Magni risk separately from the replication results. See [D013](docs/decisions.md).
+
 ## 5. Scope
 
-The paper does not report compute. One RL-Scratch run is 300 epochs × 20 days = 6,000 simulated days, about 1.7 million environment steps, and the paper runs this for 30 patients × 3 seeds × several methods. That is likely too heavy for a student team, so we propose the scope below. The team can adjust it once we have timed one training run (task T07).
+The paper does not report compute. One RL-Scratch run is 300 epochs × 20 days = 6,000 simulated days, about 1.7 million environment steps, and the paper runs this for 30 patients × 3 seeds × several methods. That is likely too heavy for a student team, so we propose the scope below. The team can adjust it once we have timed one training run (task T08).
 
 **Core (must have)**
-- Baselines BB, PID and PID-MA on all 30 patients, full test protocol (3,000 test days per patient). These are cheap to run.
-- RL-Scratch, RL-MA and RL-Trans on a subset of **6 patients: 2 children, 2 adolescents, 2 adults**. Suggested: include adolescent#002, which the paper discusses as a hard case.
+- Baselines BB, PID and PID-MA on all 30 patients, full test protocol (3,000 test days per patient). Measure the runtime in T06.
+- Compare RL-Scratch, RL-MA and RL-Trans on #002 and #003 in each age group. Train three additional RL-Scratch models on the #001 patients for transfer only (D010).
 - At least 1 training seed per RL method and patient; 3 seeds if time allows.
 - Full test protocol where possible: 100 × 10-day rollouts per seed. If evaluation time is a problem, we reduce the rollout count and say so.
 - Metrics, statistical tests and figures listed above for everything we ran.
@@ -124,25 +130,25 @@ The paper does not report compute. One RL-Scratch run is 300 epochs × 20 days =
 - RL-Oracle.
 - Meal-timing analysis and ablations (E8, E9).
 
-**Allowed deviations** (each must be written down in the report with its reason): fewer patients, fewer seeds, fewer training epochs (only if a timing test shows 300 is not feasible), fewer test rollouts, a newer `simglucose` version if v0.2.1 does not install.
+**Allowed deviations** (each must be written down in the report with its reason): fewer patients, fewer seeds, fewer training epochs (only if a timing test shows 300 is not feasible), fewer test rollouts, documented compatibility adaptations to the bundled simulator.
 
 ## 6. Data, simulator and tools
 
 - **Data:** none from real patients. All data comes from the simulator, so there are no privacy or access issues.
-- **Simulator:** `simglucose` v0.2.1 (available on PyPI; current version is 0.2.11). We pin v0.2.1 to match the paper and use its patient parameters, CGM sensor and insulin pump models.
-- **Reference code:** the authors' repository (MLD3/RL4BG). We use it to resolve details the paper leaves open. Whether we build on it or reimplement and only compare against it is a team decision made in task T00, and the report states which.
-- **Language and libraries:** Python 3, PyTorch, NumPy, pandas, SciPy (Mood's median test, binomial test), matplotlib.
+- **Simulator:** Use the pinned RL4BG checkout and its bundled `bgp/simglucose` implementation. See [D002](docs/decisions.md).
+- **Implementation:** Reuse [RL4BG](https://github.com/MLD3/RL4BG/tree/c9e2189d44566d195bacb2e2d3b6d3a9aed1faed) and record compatibility changes in [decisions.md](docs/decisions.md).
+- **Environment:** Python 3.12 and uv. See [README.md](README.md) for the reproducible CPU setup.
 - **Compute:** our own laptops, plus a GPU or cloud machine if available (to be confirmed by the team). RL training will dominate compute.
 
 ## 7. Expected deviations and risks
 
 | Risk | Impact | What we do |
 |---|---|---|
-| Training is too slow for 300 epochs × many patients | Can't finish RL experiments | Time one run early (T07), cut patients/seeds before epochs, run patients in parallel |
-| `simglucose` v0.2.1 doesn't install or behaves differently with current Python/NumPy | Simulator results differ | Use a matching Python version in a virtual environment; if not possible, use a newer version and report it |
-| Paper leaves details open: exact action-squashing formula, BB target glucose, PID integral handling, safe band (30–1,000 vs "≥ 30") | Our agents/baselines differ from theirs | Check the reference code; otherwise pick the most reasonable choice, record it in `docs/decisions.md` |
-| Meal generator: the paper notes an age-estimation error affecting many adults (up to ~10% BMR change) | Slightly different meal sizes | Decide whether to reproduce the error (for comparability) or fix it, and record the choice |
-| RL training is unstable; some seeds fail | High failure rate, noisy results | Use the paper's checkpoint selection and termination penalty; report failed runs, don't hide them |
+| Training is too slow for 300 epochs × many patients | Can't finish RL experiments | Time one run early (T08), cut patients/seeds before epochs, run patients in parallel |
+| Legacy dependencies and debug defaults | Failures or shortened experiments | Use the locked environment and check actual training and evaluation lengths before runs |
+| Published text and source differ | Inconsistent training or evaluation | Follow [decisions.md](docs/decisions.md) and resolve pending choices before writing dependent tests |
+| The paper reports an adult age-estimation issue | Meal sizes may differ | Preserve the released generator and report the uncertainty (D007) |
+| RL training is unstable | High failure rate, noisy results | Use D006 and D012 and report failed runs and fallback use |
 | Fewer patients than the paper | Our Table 1 isn't directly comparable to theirs | Compare baselines on the subset too, so every comparison is like-for-like; compare to the paper mainly on direction and ordering |
 
 ## 8. How we judge replication success
@@ -163,6 +169,6 @@ A replication counts as **successful** if 1 and at least two of the three parts 
 
 - Code repository with environment, baselines, RL agent, training and evaluation scripts, and a README to reproduce our results.
 - Results tables (CSV and Markdown) and figures.
-- Final report and presentation.
+- Final report and presentation for private course review, including a separate assessment of the extension.
 
 The detailed work breakdown is in [TASKS.md](TASKS.md).
