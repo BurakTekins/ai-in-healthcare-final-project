@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local replication environment and generated artifacts
+.env.*
+!.env.example
+/vendor/RL4BG/
+/checkpoints/
+/runs/
+*.pt
+*.pth
+/results/**/rollouts/
+/.tools/
