@@ -54,7 +54,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 
 ## T00: RL4BG compatibility, environment and decisions (Core)
 
-- **Owner:**
+- **Owner:** Arda
 - **Goal:** Everyone can install the project the same way, and open questions about the paper are listed and assigned.
 - **Depends on:** nothing.
 - **What to do:**
@@ -72,7 +72,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 
 ## T01: Simulator environment wrapper (Core)
 
-- **Owner:**
+- **Owner:** Arda
 - **Goal:** A gym-style environment that matches the paper's setup.
 - **Depends on:** T00. Uses T02's meal generator (can start with a fixed simple meal plan and swap it in later).
 - **What to do:**
@@ -91,7 +91,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 
 ## T02: Validate the bundled stochastic meal generator (Core)
 
-- **Owner:**
+- **Owner:** Shervin
 - **Goal:** Reproduce the paper's meal generator (appendix, Algorithm 1).
 - **Depends on:** T00.
 - **What to do:**
@@ -107,7 +107,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 
 ## T03: Risk function and metrics library (Core)
 
-- **Owner:**
+- **Owner:** Shervin
 - **Goal:** One shared, tested implementation of the Magni risk and all evaluation metrics.
 - **Depends on:** T00.
 - **What to do:**
@@ -123,7 +123,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 
 ## T04: Basal-bolus baseline (Core)
 
-- **Owner:**
+- **Owner:** Shervin
 - **Goal:** The standard clinical controller used as the main meal-announcement baseline.
 - **Depends on:** T01, T03 (interfaces only), T06 to run the full evaluation.
 - **What to do:**
@@ -138,7 +138,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 
 ## T05: PID and PID-MA baselines with per-patient tuning (Core)
 
-- **Owner:**
+- **Owner:** Arda
 - **Goal:** The no-announcement baseline (PID) and the announcement baseline (PID-MA).
 - **Depends on:** T01, T03, T04 (meal bolus for PID-MA), T06 for evaluation.
 - **What to do:**
@@ -155,7 +155,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 
 ## T06: Evaluation harness (Core)
 
-- **Owner:**
+- **Owner:** Arda
 - **Goal:** One script that evaluates any controller with the paper's test protocol and stores results in the agreed format.
 - **Depends on:** T01, T02, T03.
 - **What to do:**
@@ -171,7 +171,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 
 ## T07: Integrate the released SAC-GRU agent (Core)
 
-- **Owner:**
+- **Owner:** Emirhan Kara
 - **Goal:** The paper's RL agent.
 - **Depends on:** T00 interfaces, T01 (for testing), T03.
 - **What to do:**
@@ -188,7 +188,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 
 ## T08: Adapt training and checkpoint selection (Core)
 
-- **Owner:**
+- **Owner:** Emirhan Kara
 - **Goal:** A reliable script to train one agent on one patient, validate every epoch and pick the checkpoint like the paper.
 - **Depends on:** T01, T02, T03, T07.
 - **What to do:**
@@ -205,7 +205,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 
 ## T09: RL-Scratch experiments (Core)
 
-- **Owner:**
+- **Owner:** Emirhan Kara
 - **Goal:** Train and evaluate RL-Scratch on the core patients.
 - **Depends on:** T06, T08.
 - **What to do:**
@@ -221,7 +221,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 
 ## T10: RL with meal announcements (RL-MA) (Core)
 
-- **Owner:**
+- **Owner:** Emirhan Kara
 - **Goal:** Train and evaluate RL-MA, the paper's best practical method.
 - **Depends on:** T04 (meal bolus), T08, T06.
 - **What to do:**
@@ -235,7 +235,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 
 ## T11: Transfer learning (RL-Trans) (Core)
 
-- **Owner:**
+- **Owner:** Emirhan Kara
 - **Goal:** Test whether a model trained on one patient can be fine-tuned quickly and safely for another.
 - **Depends on:** T09 (source models), T08, T06.
 - **What to do:**
@@ -250,7 +250,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 
 ## T12: Statistics and results tables (Core)
 
-- **Owner:**
+- **Owner:** Shervin
 - **Goal:** Turn all results into the paper-style tables with significance tests.
 - **Depends on:** T06 and results from T04, T05, T09, T10, T11.
 - **What to do:**
@@ -267,7 +267,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 
 ## T13: Figures and comparison with the paper (Core)
 
-- **Owner:**
+- **Owner:** Shervin
 - **Goal:** Reproduce the key figures and write the agreement/disagreement analysis.
 - **Depends on:** T12 (tables), T08/T09 (training logs), T11.
 - **What to do:**
@@ -283,7 +283,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 
 ## T14: Final report (Core)
 
-- **Owner:**
+- **Owner:** Arda
 - **Goal:** The written report of the replication.
 - **Depends on:** T13 and T16 (and drafts can start after T00).
 - **What to do:**
@@ -298,7 +298,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 
 ## T15: Presentation (Core)
 
-- **Owner:**
+- **Owner:** Arda
 - **Goal:** A short presentation of the project.
 - **Depends on:** T13, T14.
 - **What to do:** Problem and motivation, the paper's method, what we replicated, our main table and 2–3 key figures, where we agree and differ, the extension and its measured effect, lessons learned.
@@ -309,7 +309,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 
 ## T16: Evaluate a 20% increase in meal carbohydrates (Core)
 
-- **Owner:**
+- **Owner:** Shervin
 - **Goal:** Measure how the same trained RL-Scratch policy performs when meals contain 20% more carbohydrates.
 - **Depends on:** T13, the T09 checkpoints, the T02 meal generator and the T06 evaluation harness.
 - **What to do:**
