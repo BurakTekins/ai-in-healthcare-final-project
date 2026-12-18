@@ -1,0 +1,53 @@
+# AI in Healthcare final project
+
+We replicate [Fox et al. (2020)](https://proceedings.mlr.press/v126/fox20a/fox20a.pdf) on simulated patients and evaluate how the trained RL-Scratch models respond to 20% more carbohydrates per meal. See [project scope](project.md), [tasks](TASKS.md) and [scientific decisions](docs/decisions.md).
+
+## Agent setup
+
+The assigned agent handles setup from the repository root. Team members can give the agent a single instruction:
+
+> Read AGENTS.md and the required project documents, complete the README agent setup, then work on my assigned task. Preserve local work and report any setup blockers.
+
+Run these steps on the first code or experiment task in a checkout. Repeat after dependency or upstream revision changes. Documentation-only tasks do not need an environment.
+
+1. Check `git --version` and `uv --version`. Use existing tools. If uv is missing, use a project-local uv executable from the official [uv releases](https://github.com/astral-sh/uv/releases) for the current OS and architecture. Keep it in the ignored `.tools/` directory and invoke it by path. Do not change global packages, shell profiles or user Git settings.
+2. Run `uv sync --locked`. uv manages Python 3.12 and the local CPU environment in `.venv`. Do not regenerate the lockfile during setup or install the upstream requirements.
+3. If `.env` is absent, copy `.env.example` to `.env` using `cp .env.example .env` on Linux/macOS or `Copy-Item .env.example .env` on PowerShell. Preserve any existing file and never print its contents. Use its configured `RL4BG_ROOT` for the checkout. The commands below use the default path.
+4. Only when the checkout path does not exist, run both commands below. If it already exists, skip both and verify it in step 5.
+
+```sh
+git clone https://github.com/MLD3/RL4BG.git vendor/RL4BG
+git -C vendor/RL4BG checkout --detach c9e2189d44566d195bacb2e2d3b6d3a9aed1faed
+```
+
+5. Verify that the upstream directory is its own Git checkout, HEAD matches the exact revision above and the working tree is clean. If any check fails, report the mismatch and leave the directory untouched. Never reset, overwrite or delete an existing checkout.
+
+```sh
+git -C vendor/RL4BG rev-parse --show-toplevel
+git -C vendor/RL4BG rev-parse HEAD
+git -C vendor/RL4BG status --porcelain
+uv pip check
+```
+
+6. Run the environment checks below when permitted by the task instructions. Report skipped checks as **Not run**. Do not start training or full experiments during setup.
+
+## Run the environment checks
+
+```sh
+uv run --locked --env-file .env python -m pytest -q tests/test_setup.py
+```
+
+This imports the training components and runs one simulated step with an untrained GRU policy. It does not train a model or produce experimental results. Use the same uv prefix to run project scripts. The upstream launcher's debug mode shortens training and defaults to CUDA.
+
+## Dependencies
+
+Edit `pyproject.toml` only for approved dependency changes. Regenerate both tracked dependency files and verify the environment.
+
+```sh
+uv lock
+uv sync --locked
+uv export --frozen --no-hashes --no-emit-project --emit-index-url -o requirements.txt
+uv pip check
+```
+
+Use the lockfile for team installs. The requirements export is provided for reference and cannot encode uv's per-package index selection.
