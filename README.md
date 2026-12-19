@@ -69,6 +69,10 @@ including initialization and subsequent reset increments, and raises
 effective seeds to upstream; the helper does not intercept upstream resets.
 Methods and T16 use the same test patient/repeat/index for paired scenarios.
 See the D009 allocation record for ordering, examples and resume requirements.
+Before returning any block, `seed_block` validates that both configured
+offsets translate the training range's start and end to the corresponding
+validation/test bounds and that all three split intervals are disjoint.
+Missing or inconsistent offsets raise a configuration error.
 
 Run setup and contract checks from the repository root:
 
