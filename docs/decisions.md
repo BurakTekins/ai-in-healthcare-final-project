@@ -165,3 +165,46 @@ guard its internal reset calls; that integration belongs to T06/T08.
 Unit checks cover all 270 split/patient/repeat intervals, launcher offsets,
 determinism, invalid inputs, 100 distinct rollout indices and exhaustion.
 No training was run to infer capacity.
+
+## T01 adapter details — 2026-12-19
+
+The shared constructor and reset/step signatures are preserved. Reuse
+`DeepSACT1DEnv` with the released four-hour initialized history, CGM, pump,
+five-minute steps, and Magni reward. The adapter accepts insulin doses in U
+and divides by five before calling the unscaled upstream action interface.
+Convert the insulin history back to U for `(48, 2)` observations. Retain the
+unchanged channel-major rate history in `info['raw_obs']` for released policy
+inference; T07 is responsible for converting its action to a physical dose
+before passing it to this adapter. Do not apply basal scaling twice.
+
+`set_reward_mode` selects D012 behavior: training (default) subtracts 100,000
+on a terminal transition; evaluation uses negative Magni risk only; transfer
+adds 100 and has no termination penalty. All modes report the upstream
+10/1,000 limits but allow further steps without automatic reset. The caller
+owns horizons and training resets. `info['bg']` is the unmodified released
+five-minute BG sample, not CGM or a logarithm-clamped value.
+
+A reset reconstructs the same seeded episode, preserving the released
+history initialization. To vary episodes, construct an environment with a
+new allocated seed. The bundled simulator increments the sensor seed once
+inside its reset even with `update_seed_on_reset=False`; effective seeds are
+reported in info. T06/T08 must validate both the supplied seed and the
+reported sensor seed (base + 1) against their assigned block. There is no
+additional hidden adapter seed increment.
+
+`meal_generator=None` uses the released RandomBalancedScenario pending T02
+validation. A supplied bundled Scenario is copied and reseeded so the caller's
+object is unchanged. On 2026-12-19 the user explicitly approved interpreting
+supplied plans relative to the initialized episode start: their first meal
+must not disappear into the released history-initialization day. A project
+scenario adapter translates queries by elapsed time while preserving the
+simulator clock, patient state and history. Native bundled scenarios used via
+None retain their original timing. Relative alignment is an adapter behavior,
+not a change to the upstream generator or approved meal distributions.
+
+Announcements report the carbohydrate grams scheduled for the next five
+one-minute simulator updates. Query a copy to avoid advancing a stochastic
+plan during announcement. `info['carbs']` reports grams actually consumed in
+the preceding step, and `info['insulin']` reports the delivered dose after
+pump quantization and limits. Basal patient parameters use U/min; TDI uses
+U/day and body weight uses kg, taken from the pinned patient tables.

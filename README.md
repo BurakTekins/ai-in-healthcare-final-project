@@ -54,9 +54,8 @@ Use the lockfile for team installs. The requirements export is provided for refe
 
 ## T00 project contracts
 
-The shared environment interface is in `src/env.py`; it deliberately raises
-`NotImplementedError` until T01 integrates the simulator. The controller
-protocol is in `src/controllers/base.py`. D010 transfer sources and comparison
+The shared environment adapter is in `src/env.py`. The controller protocol
+is in `src/controllers/base.py`. D010 transfer sources and comparison
 targets are recorded in `config/patients.yaml`. See the
 [T00 inventory](docs/t00_setup.md) for upstream modules, verified compatibility
 and pending team acceptance checks.
@@ -80,3 +79,37 @@ uv run --locked --env-file .env python -m pytest -q
 If uv was installed locally using the setup fallback, replace `uv` with its
 executable path under `.tools/`. In restricted environments, set
 `UV_CACHE_DIR=.tools/uv-cache` to keep its cache inside the project.
+
+## T01 simulator environment
+
+`BGEnv` wraps the pinned simulator for all 30 patients. Observations have
+shape `(48, 2)` with CGM in mg/dL and delivered insulin in U per five-minute
+step. `step` accepts a physical dose in U. The original flat rate history
+is retained in `info['raw_obs']` for released policy inference.
+
+```python
+from src.env import BGEnv
+
+env = BGEnv("adult#001", seed=2666660, meal_generator=None)
+env.set_reward_mode("evaluation")
+obs, info = env.reset()
+basal_dose = info["patient_params"]["basal"] * 5
+obs, reward, terminated, truncated, info = env.step(basal_dose)
+```
+
+Run the example through the README uv environment so `RL4BG_ROOT` and the
+bundled imports are available. `None` selects the released stochastic meal
+generator pending T02 validation. A supplied bundled `Scenario` is copied,
+seeded and aligned relative to the initialized episode start, as approved
+in the T01 decision record. See [the T01 notes](docs/t01_env.md) for reward
+modes, seeds and meal-announcement timing.
+
+Generate the no-meal, zero-insulin versus basal-only sanity figure:
+
+```sh
+uv run --locked --env-file .env python -m scripts.plot_env_day
+```
+
+The checked-in figure and summary are `figures/t01_glucose_sanity.png` and
+`results/t01_sanity.json`. Existing outputs are preserved. For a repeat run,
+pass new paths using `--output` and `--summary`.
