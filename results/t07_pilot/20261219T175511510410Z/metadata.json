@@ -1,0 +1,39 @@
+{
+  "revision": "5a7376b43c876e5d1bd98afb06fe884dc9a206e0",
+  "upstream": "c9e2189d44566d195bacb2e2d3b6d3a9aed1faed",
+  "python": "3.12.16",
+  "platform": "Linux-7.3.9-300.fc45.x86_64-x86_64-with-glibc2.44",
+  "torch": "2.5.1+cpu",
+  "numpy": "1.26.4",
+  "settings": {
+    "patient": "adult#001",
+    "repeat": 0,
+    "epochs": 3,
+    "training_steps": 5760,
+    "validation_steps": 2880,
+    "cpu_threads": 4
+  },
+  "training_base": 666660,
+  "validation_base": 1666660,
+  "sha256": {
+    "config/agent.yaml": "fe714695c0ee2c7f28a7e400a3582e2c386cb4142f68581069b13004c45e98a7",
+    "config/env.yaml": "ca8b33f50ff7f3e5b488a25bad85a6103b1cd5f672981236d4448160bbc10ebc",
+    "config/meals.yaml": "147ee8dafb66e91cf3115f9c3d87624c754fe2a9795560a9c07fd5bc3a48be91",
+    "config/metrics.yaml": "084227cb74f0ce0b19e29c68959bffd10fa4498fa540a1de817e49dead2ab343",
+    "config/patients.yaml": "128a527faabbfed510d2ebf4b7d1814959f979b095acc6db4d19bf826b7cadaf",
+    "config/seeds.yaml": "5dee565e9fbb1b811d029d6592a70957fa469c1c97f13bd81d4d4719ccaa940d",
+    "config/t07_pilot.yaml": "691bba3fb513b51156f0d8f2ec0c29f09a7830fcc209fa40514db7cd3c6c3951",
+    "scripts/t07_pilot.py": "58f6af7e4b4d7262dd0a9bf1fde4031a5e25135f2d4806fb61b30c8e32d06e96",
+    "src/__init__.py": "aae1e0a962bcb6c6cd787c7db86af93f06f9bbdb61c30e64907278ef07216948",
+    "src/agents/__init__.py": "d0172ab7c5b0ae3135b011c3cda1210145cb82ea2a659e0f5322480bafe3f671",
+    "src/agents/replay_buffer.py": "5a87627d187ef61481f5484cf0d0fed8625f878d82bdca960c8d6012d4d3138b",
+    "src/agents/sac_gru.py": "f0293ad298d7247dd8ae9ad71bea2a9114f1628a5c8e4424bb92410e84b53778",
+    "src/controllers/__init__.py": "6a7660977452fcb0756ec90f39e3aa4d2b7dd6e5d92074250b23a838cad79f79",
+    "src/controllers/base.py": "88062cf363bfb8af4e16f2548af6620790e573716fe5f740333133177d6fa00a",
+    "src/env.py": "f515a9dd8e5ffaa0e2c9d8977477749a693b2ae6fc6c0227b3997ed087843ba7",
+    "src/meals.py": "e1f37e95bc3d351da24ee6abe05f7b66651f44c212471adc3da8b6e9fba63445",
+    "src/metrics.py": "0f66752c509decb2a7b6ac54827b2a14ce8a439b7e7b48b59346a9baa9fffe35",
+    "src/seeds.py": "946cc9350ef4fd252dc2169ea37997ab7781dd41d4118c8e69e1ffdbf86198b5",
+    "uv.lock": "9cee2b2c64545f261349ce34cecea5512d995874f5d7d9818d74263199da9f9d"
+  }
+}

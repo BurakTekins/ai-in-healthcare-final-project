@@ -154,3 +154,28 @@ for definitions and the coefficient evidence. Generate the risk figure:
 ```sh
 uv run --locked --env-file .env python -m scripts.plot_risk
 ```
+
+## T07 SAC-GRU agent
+
+`src/agents/sac_gru.py` wires the released Soft Actor-Critic with the GRU
+policy and critics; `config/agent.yaml` holds the hyperparameters and
+`src/agents/replay_buffer.py` the transition buffer. T08 supplies the epoch
+lengths and moves the algorithm onto its device.
+
+```python
+from src.agents.sac_gru import SACGRUController, build_algorithm, build_networks
+```
+
+`SACGRUController` implements the T00 controller contract, so a trained
+policy plugs straight into the T06 harness. It applies the universal action
+scaling because `BGEnv` does not, while `build_algorithm` requires a training
+environment that scales itself; see [the T07 notes](docs/t07_agent.md) for
+that boundary and for the two library-version adapters.
+
+```sh
+uv run --locked --env-file .env python -m pytest -q tests/test_sac_gru.py
+```
+
+The [T07 notes](docs/t07_agent.md) include the full SAC update comparison
+and the three-epoch adult pilot results. With approval for a long CPU run,
+reproduce the pilot using `uv run --locked --env-file .env python -m scripts.t07_pilot`.
