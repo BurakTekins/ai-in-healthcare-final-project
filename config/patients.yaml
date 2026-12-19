@@ -1,0 +1,11 @@
+# D010: sources are excluded from the six-target comparison and T16.
+groups:
+  child:
+    transfer_source: "child#001"
+    targets: ["child#002", "child#003"]
+  adolescent:
+    transfer_source: "adolescent#001"
+    targets: ["adolescent#002", "adolescent#003"]
+  adult:
+    transfer_source: "adult#001"
+    targets: ["adult#002", "adult#003"]
