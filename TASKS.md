@@ -175,6 +175,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 ## T07: Integrate the released SAC-GRU agent (Core)
 
 - **Owner:** Emirhan Kara
+- **Branch:** `task/t07-sac-gru`
 - **Goal:** The paper's RL agent.
 - **Depends on:** T00 interfaces, T01 (for testing), T03.
 - **What to do:**

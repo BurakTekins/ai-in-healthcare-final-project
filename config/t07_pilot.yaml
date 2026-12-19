@@ -1,0 +1,7 @@
+# T07 acceptance check only. D008 lengths and D009 repeat allocation.
+patient: "adult#001"
+repeat: 0
+epochs: 3
+training_steps: 5760
+validation_steps: 2880
+cpu_threads: 4

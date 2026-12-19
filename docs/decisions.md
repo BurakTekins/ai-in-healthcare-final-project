@@ -250,3 +250,51 @@ and evaluation. Report the discrepancy in the final comparison.
 
 The released `magni_risk_index` scores only the last element of its argument,
 so `src/metrics.py` calls it once per reading rather than passing a trajectory.
+
+## T07 library-version adapters — 2026-12-19
+
+Recorded during T07 under D001 and D002. Both adapters live in
+`SACGRU` in `src/agents/sac_gru.py`. The pinned checkout and the released
+hyperparameters are unchanged.
+
+`bgp/rlkit/torch/torch_rl_algorithm.py` reads `np.bool`, removed in NumPy
+1.24. The branch it guards only recast boolean arrays, and the released
+buffer stores float64 observations, actions and rewards with `uint8`
+terminal flags, so the branch was never taken. `get_batch` produces the same
+float tensors without the removed name.
+
+The released `_do_training` steps the Q optimizer before policy
+backpropagation. Torch 2.5.1 raises a version-counter error because the
+policy loss depends on Q parameters modified by that step. The adapter
+records the Q gradients at the original step and applies them after policy
+backpropagation. The test checks the deferred Adam step against an immediate
+Adam step using the same gradients. Numerical equivalence of the full SAC
+update to Torch 1.3.1 remains unverified.
+
+## T07 dose scaling boundary — 2026-12-19
+
+Recorded during T07 under D003. The universal action space is applied exactly
+once on each path. Training keeps the released behavior: the environment uses
+`action_scale='basal'` with bias 0 and scaling 43.2, and the training loop
+steps it with the raw squashed output. Evaluation through `BGEnv` cannot use
+that path because `BGEnv` sets `action_scale=1` and only converts units to a
+rate, so `SACGRUController` applies the scaling instead and returns
+`max(0, tanh(mean)) * basal * 43.2 * 5` insulin units per five-minute step.
+This equals the released `translate()` rate times the sampling interval.
+`build_algorithm` refuses a training environment that is not scaled, so the
+factor cannot be dropped or applied twice.
+
+## T07 compatibility evidence and adult pilot — 2026-12-19
+
+On Torch 2.5.1 CPU, two consecutive deferred SAC updates matched the
+released update with ordinary Adam and saved forward tensor copies exactly
+for the quantities checked in `tests/test_sac_update.py`. The copies are
+used only in the reference test. Historical Torch 1.3.1 behavior remains
+unverified.
+
+The authorized T07 pilot used three D008 epochs on adult#001, repeat 0.
+Epoch 0 denotes the untrained policy. Each validation used a fresh D009
+seed and a fixed ten-day horizon, including after a training termination
+flag. The comparison uses the final epoch to avoid selecting the lowest
+observed risk. See [the T07 notes](t07_agent.md) for results and limitations.
+This check leaves the T08 checkpoint protocol and T09 schedule unchanged.
