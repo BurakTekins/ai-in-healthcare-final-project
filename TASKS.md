@@ -93,6 +93,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 ## T02: Validate the bundled stochastic meal generator (Core)
 
 - **Owner:** Shervin
+- **Branch:** `task/t02-meal-generator`
 - **Goal:** Reproduce the paper's meal generator (appendix, Algorithm 1).
 - **Depends on:** T00.
 - **What to do:**

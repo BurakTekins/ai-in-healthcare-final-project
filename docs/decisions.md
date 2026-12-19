@@ -208,3 +208,30 @@ plan during announcement. `info['carbs']` reports grams actually consumed in
 the preceding step, and `info['insulin']` reports the delivered dose after
 pump quantization and limits. Basal patient parameters use U/min; TDI uses
 U/day and body weight uses kg, taken from the pinned patient tables.
+
+## D014 — Meal generator validation and low variability — 2026-12-19
+
+Approved by the T02 owner · T02, S3
+
+**Daily carbohydrate criterion.** `TASKS.md` requires mean daily carbohydrates
+within 5% of a hand calculation but does not say how to treat skipped meals.
+Compare with the sum of occurrence probability times mean slot size, including
+the 1.2 factor that Algorithm 1 applies to meal sizes. This is the expected
+value of the quantity being simulated. Two other readings were considered for
+adult#001, where the generator averages 246.2 g: all six slots eaten (277.4 g)
+and the paper's ExpectedCarbs before the 1.2 factor (231.2 g). The generator is
+11.3% below the first and 6.5% above the second, so neither meets 5%. The
+paper says occurrence and size were set to match the BMR-derived estimate;
+report the 6.5% difference from that statement.
+
+**Low variability.** Reuse the bundled SemiRandomBalancedScenario with
+Harris-Benedict amounts: breakfast, lunch and dinner always occur with constant
+sizes, and the timing standard deviation is configurable. This is close to the
+paper's Figure 4b setup. The alternative, six slots with a smaller timing
+deviation, needs custom generation code. The bundled scenario uses different
+windows (5–10, 10–16, 16–22 h) and mean times (7.5, 13, 19 h) from Algorithm 1.
+S3 must therefore compare timing deviations within this scenario, not against
+the six-slot generator.
+
+No upstream formula, distribution or parameter was changed. See the
+[T02 notes](t02_meals.md) for the comparison with Algorithm 1.
