@@ -1,0 +1,86 @@
+{
+  "code_revision": "4dbc342d7ab7b16c28388768a80b00f206ee33ed",
+  "created_utc": "2026-12-19T11:50:36.499621+00:00",
+  "curve": {
+    "minimum_risk": 2.84100346601722e-07,
+    "minimum_risk_glucose_mg_dl": 138.9,
+    "reference_points": {
+      "280.0": 24.993781045085388,
+      "70.0": 25.00484582156222
+    },
+    "risk_at": {
+      "10": 402.1962951502696,
+      "100": 5.674560936747765,
+      "180": 3.4657088429414245,
+      "250": 17.62782811319645,
+      "40": 84.33962835560862,
+      "400": 56.291796255218394,
+      "5": 669.8527414405751,
+      "600": 106.48269712402097,
+      "70": 25.00484582156222
+    }
+  },
+  "file_sha256": {
+    "config/metrics.yaml": "084227cb74f0ce0b19e29c68959bffd10fa4498fa540a1de817e49dead2ab343",
+    "scripts/plot_risk.py": "e895f533aebac232b514d7bbe94789f408b339e84e12e7ffaa668251477a3b6c",
+    "src/metrics.py": "0f66752c509decb2a7b6ac54827b2a14ce8a439b7e7b48b59346a9baa9fffe35",
+    "uv.lock": "9cee2b2c64545f261349ce34cecea5512d995874f5d7d9818d74263199da9f9d"
+  },
+  "packages": {
+    "Jinja2": "3.1.6",
+    "MarkupSafe": "3.0.4",
+    "PyYAML": "6.0.2",
+    "Pygments": "2.21.0",
+    "cloudpickle": "3.1.3",
+    "contourpy": "1.3.3",
+    "cycler": "0.12.1",
+    "filelock": "4.6.2",
+    "fonttools": "4.69.1",
+    "fsspec": "2026.9.0",
+    "gtimer": "1.0.0b5",
+    "gym": "0.23.1",
+    "gym-notices": "0.1.0",
+    "iniconfig": "2.3.1",
+    "joblib": "1.4.2",
+    "kiwisolver": "1.5.1",
+    "matplotlib": "3.9.4",
+    "mpmath": "1.3.0",
+    "networkx": "3.7",
+    "numpy": "1.26.4",
+    "packaging": "26.4",
+    "pandas": "2.2.3",
+    "pillow": "13.0.0",
+    "pluggy": "1.7.0",
+    "pyparsing": "3.3.4",
+    "pytest": "8.4.2",
+    "python-dateutil": "2.9.0.post0",
+    "pytz": "2026.6",
+    "scipy": "1.13.1",
+    "setuptools": "75.8.0",
+    "six": "1.17.0",
+    "sympy": "1.13.1",
+    "torch": "2.5.1+cpu",
+    "tqdm": "4.67.1",
+    "typing_extensions": "4.16.0",
+    "tzdata": "2026.6"
+  },
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "purpose": "Risk function sanity check; no glucose simulation",
+  "python": "3.12.14",
+  "settings": {
+    "euglycemic_high": 180,
+    "euglycemic_low": 70,
+    "failure_limit": 5,
+    "risk_figure": {
+      "max_glucose": 600,
+      "min_glucose": 10,
+      "points": 5901
+    }
+  },
+  "working_tree_status": [
+    "?? config/metrics.yaml",
+    "?? scripts/plot_risk.py",
+    "?? src/metrics.py",
+    "?? tests/test_metrics.py"
+  ]
+}
