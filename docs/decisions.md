@@ -235,3 +235,18 @@ the six-slot generator.
 
 No upstream formula, distribution or parameter was changed. See the
 [T02 notes](t02_meals.md) for the comparison with Algorithm 1.
+
+## D011 coefficient evidence — 2026-12-19
+
+Recorded during T03. No change to the approved D011 decision.
+
+The paper prints c0 = 3.35506 on page 6 and states that the coefficients are
+set such that risk(70) = risk(280) = 25. The released c0 = 3.5506 reproduces
+those anchor points, giving 25.005 and 24.994. The printed value would give
+about 22.33 at both points, roughly 10.7% lower, and scales the whole curve by
+(3.35506 / 3.5506)^2 = 0.893. The printed coefficient is therefore most likely
+a typographical error, which supports using the released value for both reward
+and evaluation. Report the discrepancy in the final comparison.
+
+The released `magni_risk_index` scores only the last element of its argument,
+so `src/metrics.py` calls it once per reading rather than passing a trajectory.

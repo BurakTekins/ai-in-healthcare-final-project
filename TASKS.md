@@ -110,6 +110,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 ## T03: Risk function and metrics library (Core)
 
 - **Owner:** Shervin
+- **Branch:** `task/t03-risk-metrics`
 - **Goal:** One shared, tested implementation of the Magni risk and all evaluation metrics.
 - **Depends on:** T00.
 - **What to do:**

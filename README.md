@@ -135,3 +135,22 @@ using `--output` and `--summary` for repeat runs:
 ```sh
 uv run --locked --env-file .env python -m scripts.plot_meals
 ```
+
+## T03 risk and metrics
+
+`src/metrics.py` holds the shared Magni risk and evaluation metrics. Pass true
+glucose from `info['bg']` for the evaluated steps only.
+
+```python
+from src.metrics import aggregate_metrics, rollout_metrics
+
+summary = rollout_metrics(bg_readings)        # T06 summary columns
+table_row = aggregate_metrics([summary, ...])  # median risk, IQR, failure rate
+```
+
+Thresholds live in `config/metrics.yaml`. See [the T03 notes](docs/t03_metrics.md)
+for definitions and the coefficient evidence. Generate the risk figure:
+
+```sh
+uv run --locked --env-file .env python -m scripts.plot_risk
+```
