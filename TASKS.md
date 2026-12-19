@@ -73,6 +73,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 ## T01: Simulator environment wrapper (Core)
 
 - **Owner:** Arda
+- **Branch:** `task/t01-simulator-env`
 - **Goal:** A gym-style environment that matches the paper's setup.
 - **Depends on:** T00. Uses T02's meal generator (can start with a fixed simple meal plan and swap it in later).
 - **What to do:**
