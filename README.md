@@ -113,3 +113,25 @@ uv run --locked --env-file .env python -m scripts.plot_env_day
 The checked-in figure and summary are `figures/t01_glucose_sanity.png` and
 `results/t01_sanity.json`. Existing outputs are preserved. For a repeat run,
 pass new paths using `--output` and `--summary`.
+
+## T02 meal generator
+
+`meal_scenario` configures the released meal generator for a patient. The
+default is the paper's six-slot schedule. Passing `time_std_hours` selects three
+constant-size meals with that timing deviation, for S3.
+
+```python
+from src.env import BGEnv
+from src.meals import meal_scenario
+
+env = BGEnv("adult#001", seed=2666660,
+            meal_generator=meal_scenario("adult#001", seed=2666660))
+```
+
+See [the T02 notes](docs/t02_meals.md) for the validation results and
+differences from the paper. Generate the meal distribution figure and summary,
+using `--output` and `--summary` for repeat runs:
+
+```sh
+uv run --locked --env-file .env python -m scripts.plot_meals
+```

@@ -1,0 +1,7 @@
+# T02 meal settings. Meal duration is shared with config/env.yaml.
+# Plans start at midnight because upstream draws each daily plan then.
+start_date: 2018-01-01
+validation:
+  patients: ["child#001", "adolescent#001", "adult#001"]
+  seed: 0
+  days: 1000
