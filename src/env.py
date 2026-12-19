@@ -95,7 +95,21 @@ class BGEnv:
 
     def reset(self) -> tuple[NDArray[np.float64], dict[str, Any]]:
         """Restore the seeded episode and released history initialization."""
-        source = Path(os.environ["RL4BG_ROOT"]).resolve()
+        root = os.environ.get("RL4BG_ROOT")
+        if root is None or not root.strip():
+            raise RuntimeError(
+                "RL4BG_ROOT is not configured. Load .env with "
+                "uv run --locked --env-file .env; see README.md Agent setup."
+            )
+        source = Path(root).resolve()
+        patient_table = source / "bgp/simglucose/params/vpatient_params.csv"
+        if not source.is_dir() or not patient_table.is_file():
+            raise FileNotFoundError(
+                "RL4BG_ROOT must point to the pinned RL4BG checkout "
+                "containing bgp/simglucose/params/vpatient_params.csv: "
+                f"{source}. "
+                "Check .env and follow README.md Agent setup."
+            )
         # The constructor seeds global NumPy; keep that side effect local.
         random_state = np.random.get_state()
         try:

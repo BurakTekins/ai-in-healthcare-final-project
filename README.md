@@ -104,6 +104,14 @@ seeded and aligned relative to the initialized episode start, as approved
 in the T01 decision record. See [the T01 notes](docs/t01_env.md) for reward
 modes, seeds and meal-announcement timing.
 
+`reset()` deliberately replays the constructor seed. Before T08 training,
+the integration must supply a newly allocated seed for each new training
+episode, including epoch and terminal resets; calling this method alone
+does not advance seeds. This training integration remains pending.
+Missing or blank `RL4BG_ROOT` now raises a setup error directing callers to
+load `.env`; a missing or invalid checkout path raises `FileNotFoundError`
+with the same setup guidance.
+
 Generate the no-meal, zero-insulin versus basal-only sanity figure:
 
 ```sh
