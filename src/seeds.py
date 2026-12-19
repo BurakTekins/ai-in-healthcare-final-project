@@ -2,11 +2,40 @@
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import yaml
 
 
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "config/seeds.yaml"
+
+
+def _validate_offsets(config: dict[str, Any]) -> None:
+    """Check launcher offsets against both bounds of disjoint split ranges."""
+    offsets = config.get("offsets")
+    if not isinstance(offsets, dict) or set(offsets) != {"validation", "test"}:
+        raise ValueError("Seed offsets must define validation and test")
+    ranges = config["ranges"]
+    training = ranges["training"]
+    for split, offset in offsets.items():
+        if type(offset) is not int or offset <= 0:
+            raise ValueError(
+                f"Seed offset for {split} must be a positive integer"
+            )
+        if any(
+            ranges[split][bound] != training[bound] + offset
+            for bound in ("start", "end")
+        ):
+            raise ValueError(
+                f"Seed offset for {split} disagrees with its range"
+            )
+    intervals = sorted(
+        (ranges[split]["start"], ranges[split]["end"])
+        for split in ("training", "validation", "test")
+    )
+    pairs = zip(intervals, intervals[1:])
+    if any(left[1] >= right[0] for left, right in pairs):
+        raise ValueError("Seed split ranges overlap")
 
 
 @dataclass(frozen=True)
@@ -33,6 +62,7 @@ def seed_block(split: str, patient_name: str, repeat: int) -> SeedBlock:
     """Return a patient's block for a zero-based independent repeat."""
     with CONFIG_PATH.open(encoding="utf-8") as stream:
         config = yaml.safe_load(stream)
+    _validate_offsets(config)
     if split not in config["ranges"]:
         raise ValueError(f"Unknown seed split: {split}")
     allocation = config["allocation"]
