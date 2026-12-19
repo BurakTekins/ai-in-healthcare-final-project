@@ -78,3 +78,90 @@ For each of the six D010 targets, evaluate the same frozen T09 RL-Scratch checkp
 Pair runs by patient, checkpoint and test seed. Keep meal times, sensor noise seeds, initial conditions and rollout duration identical. Do not change training, validation, model weights or controller settings. Store the new results separately.
 
 Report mean glucose (mg/dL), time in range (70–180 mg/dL), time above range (>180 mg/dL) and mean Magni risk per rollout (D011). Calculate changes as increased minus baseline. Express changes in time percentages in percentage points.
+
+## T00 compatibility and pending coordination — 2026-12-18
+
+The [T00 inventory](t00_setup.md) maps pinned upstream modules to T01–T11.
+The locked macOS arm64 environment passed the existing import and single-step
+policy/simulator checks without upstream modifications or dependency changes.
+These checks do not establish training or experiment correctness.
+
+Human owner assignments are deferred at the user's request. Outstanding
+coordination includes D007's published age discrepancy, D009's concrete block
+mapping, T08 compute scope, shared-interface acceptance, and an independent
+machine setup check. Scientific behavior remains governed by the existing
+decisions; no formulas or hyperparameters were changed.
+
+## D009 capacity review — 2026-12-19
+
+The user authorized 10,000-seed blocks conditional on their suitability.
+Source inspection does not establish sufficient training capacity, so this
+proposal has not been adopted and `config/seeds.yaml` remains pending.
+
+In the pinned `bgp/simglucose/envs/simglucose_gym_env.py`, `_reset` increments
+all three seeds by one when `update_seed_on_reset` is enabled. In
+`bgp/rlkit/core/rl_algorithm.py`, training resets at each epoch and after
+terminal transitions. D008 requires 300 x 5,760 = 1,728,000 training steps.
+A 10,000-seed block has no demonstrated capacity for all resets in an
+unstable run; the source does not enforce a reset count below that limit.
+This is a capacity concern, not an observed training result.
+
+The proposed 30 patients x 3 repeats x 10,000 = 900,000 allocation fits each
+million-seed split arithmetically, but that alone does not prevent a run
+from crossing its block. The T06/T08 adapters must validate effective seeds
+including initialization resets, rollout indices, epoch resets and resume
+state. Any adopted finite allocation needs a boundary check that reports
+exhaustion before another block is used. Do not wrap seeds, spill into the
+next block or silently alter the training protocol. A complete training
+allocation policy remains unresolved; increasing block size alone cannot
+guarantee worst-case capacity within D009's fixed ranges.
+
+## D009 bounded allocation — 2026-12-19
+
+Authorized by the user to select and implement a suitable allocation. This
+resolves the block mapping left pending in the earlier T00 notes; the
+capacity concern recorded above remains a limitation of finite allocation.
+
+Use the largest equal blocks that fit the approved split ranges:
+floor(1,000,000 / (30 patients x 3 repeats)) = 11,111 seeds per block.
+The 90 blocks consume 999,990 seeds per split; leave the last 10 unassigned.
+This maximizes equal per-run capacity without changing D009's split bounds.
+It does not guarantee that every unstable training run can finish within
+its block. Do not change training length or reset behavior to fit a block.
+
+`config/seeds.yaml` records patient group order (child, adolescent, adult),
+10 patients per group, three repeats, and block size. Number patients within
+each group from #001 to #010 and repeats from 0 to 2. Let patient_index be
+zero-based in that order. The slot is patient_index x 3 + repeat. The block
+starts at split_start + slot x 11,111 and ends at start + 11,110, inclusive.
+Validation/test blocks retain the launcher's +1,000,000/+2,000,000 offsets.
+
+Examples:
+
+| Patient | Repeat | Training interval | Test interval |
+| --- | --- | --- | --- |
+| child#001 | 0 | 0–11,110 | 2,000,000–2,011,110 |
+| child#001 | 1 | 11,111–22,221 | 2,011,111–2,022,221 |
+| child#002 | 0 | 33,333–44,443 | 2,033,333–2,044,443 |
+| adult#010 | 2 | 988,879–999,989 | 2,988,879–2,999,989 |
+
+`src/seeds.py` provides `seed_block` and `SeedBlock.seed_at`. The latter
+rejects negative/noninteger indices and raises an explicit exhaustion error
+before a requested effective seed crosses the interval. T06/T08 must use it
+for the complete effective index, including any increment during upstream
+initialization, reset, epoch change or rollout. In particular, allocating
+base + rollout and then allowing uncounted automatic resets is not safe.
+Persist the effective counters and allocation configuration with checkpoints
+and restore them on resume. Stop with an explicit error on exhaustion,
+retain the run, and obtain a revised allocation decision before continuing.
+Never wrap, spill into adjacent blocks or silently reuse seeds.
+
+Pair test runs across methods, checkpoint-selection comparisons and T16
+using the same effective index within the same patient/repeat block. Methods
+may deliberately share those scenarios; independent repeats and patients
+must not share blocks. The helper does not modify upstream or automatically
+guard its internal reset calls; that integration belongs to T06/T08.
+
+Unit checks cover all 270 split/patient/repeat intervals, launcher offsets,
+determinism, invalid inputs, 100 distinct rollout indices and exhaustion.
+No training was run to infer capacity.

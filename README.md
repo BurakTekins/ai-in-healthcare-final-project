@@ -51,3 +51,32 @@ uv pip check
 ```
 
 Use the lockfile for team installs. The requirements export is provided for reference and cannot encode uv's per-package index selection.
+
+## T00 project contracts
+
+The shared environment interface is in `src/env.py`; it deliberately raises
+`NotImplementedError` until T01 integrates the simulator. The controller
+protocol is in `src/controllers/base.py`. D010 transfer sources and comparison
+targets are recorded in `config/patients.yaml`. See the
+[T00 inventory](docs/t00_setup.md) for upstream modules, verified compatibility
+and pending team acceptance checks.
+
+D009 seed blocks are configured in `config/seeds.yaml`. Use
+`src.seeds.seed_block(split, patient_name, repeat)` with split `training`,
+`validation` or `test` and repeat 0, 1 or 2. Each patient/repeat receives
+11,111 seeds per split. `block.seed_at(index)` checks the effective index,
+including initialization and subsequent reset increments, and raises
+`ValueError` on exhaustion. T06/T08 must call this check before passing
+effective seeds to upstream; the helper does not intercept upstream resets.
+Methods and T16 use the same test patient/repeat/index for paired scenarios.
+See the D009 allocation record for ordering, examples and resume requirements.
+
+Run setup and contract checks from the repository root:
+
+```sh
+uv run --locked --env-file .env python -m pytest -q
+```
+
+If uv was installed locally using the setup fallback, replace `uv` with its
+executable path under `.tools/`. In restricted environments, set
+`UV_CACHE_DIR=.tools/uv-cache` to keep its cache inside the project.
