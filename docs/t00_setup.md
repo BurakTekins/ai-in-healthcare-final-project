@@ -37,6 +37,19 @@ The upstream launcher and `manual_bb.py` contain executable experiment code
 and machine-specific settings. Read them as references; do not import or run
 them for setup. Keep upstream intact and implement project adapters.
 
+## Seed configuration follow-up
+
+The T00 follow-up branch is `fix/t00-seed-config`; the original task branch
+is `task/t00-setup`. `seed_block` now validates the `offsets` mapping against
+both endpoints of the split ranges and rejects overlap before allocating
+any seed block. Valid configurations retain the same block numbers.
+
+The [decision-log status map](decisions.md#reading-the-t00-records) identifies
+the current D009 mapping and explains which pending statements are historical.
+Block allocation is implemented. Training reset integration and capacity
+remain T06/T08 prerequisites, as already recorded; this follow-up does not
+change those behaviors or claim new team acceptance.
+
 ## Pending acceptance
 
 - A teammate must repeat README setup and smoke checks on another machine.
