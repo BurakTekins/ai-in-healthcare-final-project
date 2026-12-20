@@ -74,7 +74,9 @@ The checkpoint path above is an example, not an artifact created by T06.
 Supported formats are:
 
 - CPU joblib snapshots (`.pkl`/`.joblib`) from the released snapshot format,
-  using `eval_policy` before `policy`. MakeDeterministic wrappers are unwrapped.
+  using `eval_policy` before `policy`, or bare GRUTanhGaussianPolicy and
+  MakeDeterministic objects as saved in `eval_itr_N.pkl` / `eval_params.pkl`.
+  MakeDeterministic wrappers are unwrapped.
 - PyTorch policy state dictionaries (`.pt`/`.pth`), either directly or under
   `policy`. They are loaded with `map_location='cpu'`, using the existing T07
   architecture and strict state matching. This is the portable path for
@@ -84,7 +86,8 @@ Inference uses T07's SACGRUController, original raw history and deterministic
 mean action, retaining its single dose-scaling boundary. No model is trained
 or randomly initialized as a fallback for an invalid/missing artifact.
 State-dictionary reconstruction initializes a network and then strictly loads
-every saved weight before it can be evaluated.
+every saved weight before it can be evaluated. Its history length is derived
+from `history_hours * 60 / sample_minutes` in `config/env.yaml`.
 
 The harness byte-verifies a local checkpoint copy inside the ignored rollout
 directory and gives that same frozen copy to every worker. A later change to
@@ -153,7 +156,9 @@ excluded. All requested jobs are collected; there are no hidden retries.
 ## Executed smoke check
 
 The CLI completed two one-day BB rollouts for adult#001/repeat 0 with two
-CPU workers, retained under `results/t06_smoke_2026-12-20/`. Each rollout
+CPU workers. Outputs were retained locally under
+`results/t06_smoke_2026-12-20/`; this directory is not committed and is
+not a versioned artifact available in a fresh checkout. Each rollout
 completed 288 steps; base/sensor pairs were 2,666,660/2,666,661 and
 2,666,662/2,666,663. Worker times were approximately 0.50 and 0.51 seconds;
 the recorded evaluation phase took approximately 5.90 seconds including

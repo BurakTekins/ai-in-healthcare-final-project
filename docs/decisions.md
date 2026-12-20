@@ -586,3 +586,17 @@ for a core repeat. The laptop cannot sustain that schedule within the
 available time. No additional T08 timing run is planned. Keep 300 as
 the default. This decision applies only to T08. Include the reduced
 budget and its rationale in the final report.
+
+## T05/T06 audit corrections — 2026-12-20
+
+Checkpoint loading now also accepts the bare MakeDeterministic or
+GRUTanhGaussianPolicy objects written by upstream `save_itr_params` for
+`eval_itr_N.pkl` and `eval_params.pkl`. Mapping snapshots and strict CPU
+state-dictionary loading are retained. State-dictionary reconstruction
+derives history length from the existing environment configuration.
+
+BGEnv and T05/T06 provenance resolve relative `RL4BG_ROOT` values against
+the repository root and preserve absolute paths. The pinned checkout stays
+unchanged. No seed allocation, metric, protocol, formula or hyperparameter
+was changed. T05 documents the inherited repeated low-limit reduction for
+split meals; changing that behavior remains subject to owner approval.
