@@ -164,6 +164,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 ## T06: Evaluation harness (Core)
 
 - **Owner:** Arda
+- **Branch:** `task/t06-evaluation-harness`
 - **Goal:** One script that evaluates any controller with the paper's test protocol and stores results in the agreed format.
 - **Depends on:** T01, T02, T03.
 - **What to do:**

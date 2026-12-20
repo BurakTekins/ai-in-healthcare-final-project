@@ -1,0 +1,5 @@
+# D009/D012 test protocol. workers: null uses up to the local CPU count.
+rollouts: 100
+days: 10
+workers: null
+torch_threads_per_worker: 1

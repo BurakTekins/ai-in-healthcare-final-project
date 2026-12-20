@@ -440,3 +440,44 @@ fresh/reset controller are used for each rollout, and all ten days are
 scored without stopping on the training terminal flag. No reward penalties
 enter the mean Magni risk. This implements the existing D009/D011/D012
 requirements for T05 and does not resolve RL-training reset capacity in T08.
+
+## T06 evaluation I/O and interoperability — 2026-12-20
+
+Implementation record under D009, D011 and D012; no scientific formula,
+threshold, model hyperparameter or full evaluation budget changed.
+The CLI's `--seed` identifies repeat 0, 1 or 2. Each rollout uses a fresh
+environment/controller and the matching patient's test block, allocating
+base + sensor pairs with stride two as in the T05 validation implementation.
+Both seeds are checked before simulation and effective initialization seeds
+must match. Methods share patient/repeat/rollout scenarios. Training and
+validation seed ranges are not used for test rollouts.
+
+Every requested step is evaluated despite training terminal flags; only
+post-step true BG enters the existing T03 metric functions. Raw CSVs record
+actual delivered insulin and consumed carbohydrates, not requested doses
+or future meal announcements. BB and PID-MA enable exact announcements;
+non-announcement methods do not. The evaluation reward mode removes training
+penalties and transfer bias without changing risk calculations.
+
+Summary rows are sorted by rollout ID. Reproducible metric files exclude
+wall-clock data; per-rollout runtime is recorded separately in timings.csv.
+Spawned CPU workers use a configured local thread count, with independent
+simulators and controller state. Partial trajectories and errors are retained;
+failed evaluations do not publish a successful complete summary. Existing
+result directories and failed rollout sidecars prevent overwrite.
+
+PID inputs must be frozen T05 selections with declared validation seeds,
+matching target and an unambiguous source run. No published-gain fallback
+or additional tuning is performed on evaluation results. Checkpoint loading
+is tested against the released CPU snapshot's eval_policy/policy keys and
+strict policy state dictionaries using the T07 architecture and mean action.
+An evaluation-local byte-verified checkpoint copy freezes all worker inputs.
+Raw trajectories and checkpoint copies stay in the existing ignored rollouts
+directory; source checkpoint files are never modified by the harness.
+
+T08 is not present in this checkout. Loading a real T08 output remains an
+integration check once that task supplies its artifact. Supporting released
+snapshots does not imply every future T08 format is already verified.
+The full 30-patient BB protocol and its runtime were not run in T06 setup;
+the retained two-rollout, one-day BB check is explicitly a functional smoke
+check, not a replication experiment or a full-scale compute estimate.

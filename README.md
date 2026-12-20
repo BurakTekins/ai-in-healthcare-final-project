@@ -196,6 +196,29 @@ gains to `results/pid_gains.csv` and retains the run records and comparison
 with published Tables 4–5. See [T05 notes](docs/t05_pid.md) for the approved
 methodological differences, provenance, smoke check and pending T06 work.
 
+## T06 evaluation harness
+
+`src/evaluation.py` evaluates BB, PID/PID-MA and selected SAC-GRU policies
+on D009 test seeds. `--seed` is the independent repeat index (0, 1 or 2),
+not a raw simulator seed. Defaults are 100 ten-day rollouts, with independent
+CPU processes. Settings live in `config/evaluation.yaml`.
+
+```sh
+uv run --locked --env-file .env python -m scripts.evaluate --method bb --patient 'adult#001' --seed 0 --rollouts 100 --days 10
+```
+
+Small smoke checks can request `--rollouts 2 --days 1 --workers 2` and a new
+`--output-root`. Existing result directories are preserved. PID methods
+require the completed T05 gains CSV (`--gains-file`, optionally
+`--gains-run`); RL methods require `--checkpoint`. There is no fallback to
+published gains or an untrained policy.
+
+Per-step files go under `results/<method>/<patient>/seed<k>/rollouts/`,
+which is ignored by Git. Deterministic `summary.csv` and `aggregate.json`
+are separate from `timings.csv` and `run.json`. See
+[T06 notes](docs/t06_evaluation.md) for checkpoint formats, custom
+controllers, the executed smoke check and unexecuted full experiments.
+
 ## T07 SAC-GRU agent
 
 `src/agents/sac_gru.py` wires the released Soft Actor-Critic with the GRU
