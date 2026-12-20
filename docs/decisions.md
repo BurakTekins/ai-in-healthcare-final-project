@@ -348,3 +348,50 @@ Consistent translations that create overlapping split intervals are also
 rejected. The existing 11,111-seed allocation and exhaustion behavior remain
 in force. New tests exercise invalid temporary configurations while leaving
 all previously written tests unchanged.
+
+## T04 basal-bolus adapter — 2026-12-20
+
+Recorded during T04 under D001 and D004. The pinned checkout, the released
+correction and cooldown logic and all approved parameters are unchanged.
+`src/controllers/basal_bolus.py` constructs the released
+`ManualBBController` with the `bgp/manual_bb.py` arguments: target 140,
+low limit 140, 180-minute cooldown, `use_cf`, `use_bol` and `corrected`
+enabled, `CR` and `CF` from `Quest2.csv` and `basal = BW * u2ss / 6000`,
+all read from the shared `patient_params`.
+
+**Carbohydrate estimation error and missed meals are disabled.** As approved
+by the T04 owner, the adapter announces exact carbohydrates. The released
+`bgp/manual_bb.py` script perturbs announced carbohydrates with a relative
+normal error of standard deviation 0.2 and drops 5% of meals, but the
+controller itself contains neither; both are properties of that script's
+driver loop. The paper's policy in section 3.4.1 has no estimation error,
+and the RL launcher `bgp/rlkit_run.py` sets `carb_error_std = 0` and
+`carb_miss_prob = 0`. Keeping them disabled also makes BB, PID-MA and RL-MA
+share one announcement model, so the meal-announcement comparison is
+like-for-like. This removes a source of hypoglycemia and of carbohydrate
+under-dosing present in the released BB script, which makes our BB baseline
+more favorable than that script; report this with the results. A sensitivity
+check that re-enables both would be a separate task.
+
+**Announcement timing.** The released script boluses using the
+carbohydrates consumed during the previous step, so its bolus lands five
+minutes after the meal starts. The adapter instead reads
+`info['meal_carbs_announced']` for the step about to be taken, which doses
+simultaneously with the carbohydrate input as in the paper's `π(st)`, and
+which is what the project's shared interface provides this field for. T01
+documents that `info['carbs']` must not be used as an announcement.
+
+**Nonnegative dose.** The released low-limit term can make the total
+negative; upstream relies on the pump clamping it to `min_bolus`, which is 0
+for the Insulet parameters in use. The adapter clamps the total at zero
+because the shared contract requires a nonnegative dose and `BGEnv.step`
+rejects negatives. Delivered insulin is therefore unchanged. The reusable
+`meal_bolus` keeps the signed value so T05 and T10 can add it to their own
+action before clamping.
+
+The environment's `residual_bolus` branch is a second released
+implementation of the same bolus with different cooldown handling. T04 does
+not use it; T10 must record which one it uses.
+
+No experiment was run for this task. The acceptance criteria in TASKS.md
+require the full 30-patient protocol through T06 and remain unevaluated.

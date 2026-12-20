@@ -191,3 +191,29 @@ uv run --locked --env-file .env python -m pytest -q tests/test_sac_gru.py
 The [T07 notes](docs/t07_agent.md) include the full SAC update comparison
 and the three-epoch adult pilot results. With approval for a long CPU run,
 reproduce the pilot using `uv run --locked --env-file .env python -m scripts.t07_pilot`.
+
+## T04 basal-bolus baseline
+
+`src/controllers/basal_bolus.py` wraps the released `ManualBBController`
+with the approved D004 settings from `config/controllers.yaml`. Build the
+environment with `announce_meals=True`: this baseline needs meal
+announcements and silently falls back to basal-only insulin without them.
+
+```python
+from src.controllers.basal_bolus import BasalBolusController
+
+controller = BasalBolusController()
+controller.reset(info["patient_params"])
+dose = controller.act(obs, info)
+```
+
+`controller.meal_bolus(carbs, glucose)` returns the signed meal and
+correction bolus on its own, for reuse by PID-MA (T05) and RL-MA (T10).
+Call either method exactly once per step, because the released cooldown
+counter advances on every call. See [the T04 notes](docs/t04_basal_bolus.md)
+for the policy, the deviations from `bgp/manual_bb.py` and the smoke check.
+The full 30-patient evaluation runs through T06.
+
+```sh
+uv run --locked --env-file .env python -m pytest -q tests/test_basal_bolus.py
+```
