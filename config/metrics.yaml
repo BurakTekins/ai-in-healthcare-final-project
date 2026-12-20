@@ -1,0 +1,10 @@
+# Glucose thresholds in mg/dL, from the paper's evaluation protocol.
+# Euglycemic is the inclusive 70-180 band; outside it counts as hypo or hyper.
+euglycemic_low: 70
+euglycemic_high: 180
+# A rollout fails when raw minimum BG falls below this value (D012).
+failure_limit: 5
+risk_figure:
+  min_glucose: 10
+  max_glucose: 600
+  points: 5901

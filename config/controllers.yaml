@@ -1,0 +1,6 @@
+# Baseline controller settings. The sample rate is shared with config/env.yaml.
+# T04 values are the released bgp/manual_bb.py arguments approved in D004.
+basal_bolus:
+  target_glucose: 140
+  low_limit_glucose: 140
+  cooldown_minutes: 180

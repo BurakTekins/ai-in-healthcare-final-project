@@ -1,0 +1,16 @@
+# Inclusive split ranges approved in D009.
+ranges:
+  training: {start: 0, end: 999999}
+  validation: {start: 1000000, end: 1999999}
+  test: {start: 2000000, end: 2999999}
+offsets:
+  validation: 1000000
+  test: 2000000
+
+# Maximum equal block size: floor(1000000 / (30 patients * 3 repeats)).
+# Patient-major order; each patient has repeats 0, 1, 2.
+allocation:
+  patient_groups: [child, adolescent, adult]
+  patients_per_group: 10
+  repeats: 3
+  block_size: 11111
