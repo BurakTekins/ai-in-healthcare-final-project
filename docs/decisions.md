@@ -268,6 +268,27 @@ and evaluation. Report the discrepancy in the final comparison.
 The released `magni_risk_index` scores only the last element of its argument,
 so `src/metrics.py` calls it once per reading rather than passing a trajectory.
 
+## T01 validation follow-up — 2026-12-19
+
+Implementation and verification under `fix/t01-env-validation`. Missing or
+blank `RL4BG_ROOT` now produces actionable `.env`/README guidance, and an
+invalid checkout path is rejected before upstream initialization.
+
+Upper-boundary unit tests exercise the approved D012 behavior with synthetic
+minute samples at 999, 1,000 and 1,001 mg/dL. They check terminal flags and
+all three reward modes through released aggregation logic. This is functional
+boundary verification, not a physiological rollout. The saved one-day
+zero-insulin trajectory is preserved. TASKS.md already allows glucose to
+stay very high instead of crossing 1,000; no criterion or experimental
+horizon was changed to obtain a preferred outcome.
+
+The review's reset finding is confirmed by the existing reproducibility
+tests: resetting one object recreates the same episode. That behavior is
+preserved. T08 must not connect rlkit epoch/terminal resets directly without
+an episode-to-seed integration. Connecting fresh allocated episodes, guarding
+effective seeds, preserving resume counters and resolving finite block
+capacity remain prerequisites before training. This follow-up does not
+claim to complete T08, change D009 or adopt a new training reset policy.
 ## T00 configuration consistency checks — 2026-12-19
 
 Implementation correction under `fix/t00-seed-config`; no scientific

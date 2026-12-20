@@ -54,6 +54,17 @@ effective value. T06/T08 must check both base and base + 1 against their
 assigned seed block and retain allocation state on resume. This adapter
 does not allocate new repeats or silently consume new seed blocks.
 
+This is a hard prerequisite for T08 integration, not an automatic fresh
+episode API. The pinned rlkit training loop calls reset at epoch starts
+and after terminal transitions. Connecting it unchanged to this adapter
+would replay the same seeded episode. Before training starts, the T08
+integration must connect each new episode to an allocated seed, check all
+effective seeds against its block, and persist its counters on resume.
+The selected integration must preserve the frozen deterministic-reset tests.
+The follow-up does not select a new training reset policy or establish that
+11,111 seeds suffice for every unstable training run. These remain explicit
+integration/capacity prerequisites rather than completed training checks.
+
 `meal_generator=None` retains the released stochastic generator, using
 Harris-Benedict meals and the released five-minute duration. T02's validation
 and adapter remain separate work.
@@ -72,7 +83,7 @@ it must not be used as a future meal announcement.
 
 ## Executed checks
 
-The complete suite passed with 67 tests on macOS arm64 in the locked
+The initial T01 suite passed with 67 tests on macOS arm64 in the locked
 Python 3.12 environment. Tests include all patients, comparison with an
 unscaled upstream transition, dose/history conversions, repeated seeds,
 different sensor noise and meal schedules, supplied-plan alignment, oracle
@@ -100,3 +111,31 @@ The separate excessive-dose test reached the below-10 terminal bound.
 The script preserves prior outputs and records code revision, dirty-tree
 status, code/configuration hashes, upstream revision, environment, settings
 and seeds. No RL training or full experiments were run for T01.
+
+## Validation follow-up
+
+`fix/t01-env-validation` adds setup diagnostics and upper-boundary tests.
+A missing or whitespace-only `RL4BG_ROOT` now raises `RuntimeError` with
+the `.env` loading command and a README setup reference. A nonexistent path,
+a file instead of a directory, or a directory without the bundled patient
+table raises `FileNotFoundError` with checkout guidance. This validates the
+common path mistakes; pinned revision and full environment verification
+still follow README setup.
+
+The original zero-insulin criterion explicitly permits glucose to stay
+very high instead of requiring a crossing above 1,000 mg/dL. The saved
+24-hour sanity trace reaches 358.34 mg/dL. Its duration, results and the
+documented criterion are preserved; no horizon was extended to force an
+expected outcome.
+
+Separate unit checks supply synthetic minute BG readings of 999, 1,000
+and 1,001 mg/dL through the released aggregation, termination and reward
+logic. They verify the strict above-1,000 condition, training penalty,
+evaluation continuation and transfer reward. These synthetic inputs are
+test fixtures, not simulated experimental results or evidence that the
+zero-insulin patient trajectory crosses the threshold.
+
+On this follow-up branch, the complete suite passed with 138 tests,
+including 16 new setup/boundary cases. The existing T01 tests, saved sanity
+outputs and pinned upstream checkout were unchanged. `git diff --check`
+passed. No training or extended physiological rollout was run for this fix.
