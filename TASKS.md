@@ -55,6 +55,8 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 ## T00: RL4BG compatibility, environment and decisions (Core)
 
 - **Owner:** Arda
+- **Branch:** `task/t00-setup`
+- **Follow-up branch:** `fix/t00-seed-config`
 - **Goal:** Everyone can install the project the same way, and open questions about the paper are listed and assigned.
 - **Depends on:** nothing.
 - **What to do:**
@@ -74,6 +76,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 
 - **Owner:** Arda
 - **Branch:** `task/t01-simulator-env`
+- **Follow-up branch:** `fix/t01-env-validation`
 - **Goal:** A gym-style environment that matches the paper's setup.
 - **Depends on:** T00. Uses T02's meal generator (can start with a fixed simple meal plan and swap it in later).
 - **What to do:**
