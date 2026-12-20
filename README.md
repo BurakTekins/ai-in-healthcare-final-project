@@ -115,6 +115,8 @@ does not advance seeds. This training integration remains pending.
 Missing or blank `RL4BG_ROOT` now raises a setup error directing callers to
 load `.env`; a missing or invalid checkout path raises `FileNotFoundError`
 with the same setup guidance.
+Relative `RL4BG_ROOT` values are resolved against the repository root,
+including in T05/T06 provenance; absolute checkout paths are preserved.
 
 Generate the no-meal, zero-insulin versus basal-only sanity figure:
 
@@ -194,7 +196,8 @@ Execution requires an explicit `--run` and a new `--output-dir`. Full
 searches have not been run. On completion, the command appends selected
 gains to `results/pid_gains.csv` and retains the run records and comparison
 with published Tables 4–5. See [T05 notes](docs/t05_pid.md) for the approved
-methodological differences, provenance, smoke check and pending T06 work.
+methodological differences, provenance, smoke check and pending full evaluation
+through T06.
 
 ## T06 evaluation harness
 

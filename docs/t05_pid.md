@@ -5,7 +5,7 @@
 The controller adapters, validation-only search, persistent run records,
 gain export and coefficient comparison are implemented. The full search
 was explicitly deferred by the task owner. The full 30-patient evaluation
-depends on T06, which is not yet present in this checkout. T05's replication
+uses the T06 harness, merged into dev in PR #13. T05's replication
 acceptance criteria have therefore **not been evaluated**. No tuned
 `results/pid_gains.csv` or full `results/pid/` and `results/pid_ma/` results
 have been generated. Do not substitute the smoke record or published gains
@@ -46,6 +46,23 @@ T04 cooldown, correction, low-limit reduction and exact announcements
 are retained. PID-MA requires `announce_meals=True` in BGEnv; PID requires
 no announcements. The environment performs the U-to-U/min conversion and
 retains pump quantization and limits.
+
+### Split meals and the low-limit reduction
+
+The reused T04 helper subtracts `(140 - cgm) / CF` on every call with
+positive announced carbohydrates and CGM below 140 mg/dL. This reduction
+has no cooldown; the 180-minute cooldown gates only the positive
+hyperglycemia correction. A meal split across multiple five-minute
+announcement windows can therefore receive the low-limit reduction more
+than once. At fixed CGM below 140, two positive portions subtract one
+additional `(140 - cgm) / CF` from the signed bolus sum.
+
+The audit reported approximately 1.12 U less insulin for a 50 g meal at
+CGM 100 mg/dL on adult#001 when split rather than announced once. This is
+an audit observation, not a new rollout result; delivered PID-MA insulin
+also depends on PID state, the final zero clamp and pump limits. The helper
+behavior is preserved. Changing it requires owner approval and a scientific
+decision.
 
 ## Approved scientific choices
 

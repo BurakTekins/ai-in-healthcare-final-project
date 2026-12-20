@@ -187,7 +187,7 @@ def provenance() -> dict[str, Any]:
         ).splitlines(),
         "upstream_revision": subprocess.check_output(
             ["git", "rev-parse", "HEAD"],
-            cwd=os.environ["RL4BG_ROOT"], text=True,
+            cwd=(ROOT / os.environ["RL4BG_ROOT"]).resolve(), text=True,
         ).strip(),
         "file_sha256": {
             path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
