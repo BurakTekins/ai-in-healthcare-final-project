@@ -199,6 +199,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 ## T08: Adapt training and checkpoint selection (Core)
 
 - **Owner:** Emirhan Kara
+- **Branch:** `task/t08-training-checkpoints`
 - **Goal:** A reliable script to train one agent on one patient, validate every epoch and pick the checkpoint like the paper.
 - **Depends on:** T01, T02, T03, T07.
 - **What to do:**

@@ -232,3 +232,6 @@ __marimo__/
 *.pth
 /results/**/rollouts/
 /.tools/
+
+# Local T08 event logs (keep summary metrics in Git)
+/results/t08/*/attempts.jsonl
