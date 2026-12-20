@@ -130,6 +130,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 ## T04: Basal-bolus baseline (Core)
 
 - **Owner:** Shervin
+- **Branch:** `task/t04-basal-bolus`
 - **Goal:** The standard clinical controller used as the main meal-announcement baseline.
 - **Depends on:** T01, T03 (interfaces only), T06 to run the full evaluation.
 - **What to do:**
