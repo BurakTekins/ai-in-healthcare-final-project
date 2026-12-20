@@ -2,6 +2,23 @@
 
 Use approved decisions for implementation. Before writing a dependent test, resolve any pending question with the team. Record the date, owner, options, rationale, evidence and deviations. Preserve superseded decisions by ID. Human owners have not yet been assigned.
 
+## Reading the T00 records
+
+D-numbered entries identify scientific decisions. Dated capacity reviews,
+adapter notes and evidence sections record implementation history; they do
+not independently approve new scientific behavior. Earlier text is retained
+to preserve that history. Use the following status map for D009:
+
+| Record | Current interpretation |
+| --- | --- |
+| [D009 seed allocation](#d009--seed-allocation) | Approved split ranges and separation requirements. |
+| [D009 capacity review](#d009-capacity-review--2026-12-19) | Historical assessment of the 10,000-seed proposal. Its pending-allocation statement was superseded by the bounded allocation below. The training-capacity concern remains applicable. |
+| [D009 bounded allocation](#d009-bounded-allocation--2026-12-19) | Current implemented mapping: 11,111 seeds per patient/repeat/split, with explicit exhaustion errors. |
+
+The mapping is implemented; integration with training resets and worst-case
+capacity are separate issues. This correction does not assign decision
+owners, change reset behavior or assert that T00 team acceptance is complete.
+
 ## D001 — Reuse the authors' implementation
 
 Approved 2026-12-18 · T00–T11
@@ -272,3 +289,15 @@ an episode-to-seed integration. Connecting fresh allocated episodes, guarding
 effective seeds, preserving resume counters and resolving finite block
 capacity remain prerequisites before training. This follow-up does not
 claim to complete T08, change D009 or adopt a new training reset policy.
+## T00 configuration consistency checks — 2026-12-19
+
+Implementation correction under `fix/t00-seed-config`; no scientific
+allocation or numerical setting changed. `src/seeds.py` now reads and
+validates the `offsets` mapping before returning any block, including a
+training block. Both validation and test offsets must be positive integers
+and must translate both training interval endpoints to their declared split
+endpoints. Missing, malformed or inconsistent offsets raise `ValueError`.
+Consistent translations that create overlapping split intervals are also
+rejected. The existing 11,111-seed allocation and exhaustion behavior remain
+in force. New tests exercise invalid temporary configurations while leaving
+all previously written tests unchanged.
