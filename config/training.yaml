@@ -1,9 +1,0 @@
-# D008 and the released CPU training configuration
-epochs: 300
-training_steps: 5760
-validation_steps: 2880
-cpu_threads: 4
-# D006 checkpoint comparison
-strict_lower: 30
-strict_upper: 1000
-fallback_fraction: 0.9
