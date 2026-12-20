@@ -127,21 +127,26 @@ def load_checkpoint(path: Path) -> SACGRUController:
         raise ValueError(
             "Use a .pkl/.joblib snapshot or .pt/.pth policy state"
         )
-    if not isinstance(payload, Mapping):
-        raise ValueError("Checkpoint must contain a policy mapping")
-    policy = payload.get("eval_policy")
-    if policy is None:
-        policy = payload.get("policy")
-    if policy is None and payload and all(
-        isinstance(value, torch.Tensor) for value in payload.values()
-    ):
-        policy = payload
+    policy = payload
+    if isinstance(payload, Mapping):
+        policy = payload.get("eval_policy")
+        if policy is None:
+            policy = payload.get("policy")
+        if policy is None and payload and all(
+            isinstance(value, torch.Tensor) for value in payload.values()
+        ):
+            policy = payload
     if isinstance(policy, Mapping):
         if not policy or not all(
             isinstance(value, torch.Tensor) for value in policy.values()
         ):
             raise ValueError("Invalid policy state dictionary")
-        network, _, _ = build_networks((2, 48), 1, device="cpu")
+        with ENV_CONFIG_PATH.open(encoding="utf-8") as stream:
+            settings = yaml.safe_load(stream)
+        history_length = int(
+            settings["history_hours"] * 60 / settings["sample_minutes"]
+        )
+        network, _, _ = build_networks((2, history_length), 1, device="cpu")
         network.load_state_dict(policy, strict=True)
         policy = network
     if isinstance(policy, MakeDeterministic):
@@ -283,7 +288,7 @@ def _provenance() -> dict[str, Any]:
         ).splitlines(),
         "upstream_revision": subprocess.check_output(
             ["git", "rev-parse", "HEAD"],
-            cwd=os.environ["RL4BG_ROOT"], text=True,
+            cwd=(ROOT / os.environ["RL4BG_ROOT"]).resolve(), text=True,
         ).strip(),
         "file_sha256": {
             path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()

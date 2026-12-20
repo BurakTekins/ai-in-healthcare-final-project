@@ -481,3 +481,17 @@ snapshots does not imply every future T08 format is already verified.
 The full 30-patient BB protocol and its runtime were not run in T06 setup;
 the retained two-rollout, one-day BB check is explicitly a functional smoke
 check, not a replication experiment or a full-scale compute estimate.
+
+## T05/T06 audit corrections — 2026-12-20
+
+Checkpoint loading now also accepts the bare MakeDeterministic or
+GRUTanhGaussianPolicy objects written by upstream `save_itr_params` for
+`eval_itr_N.pkl` and `eval_params.pkl`. Mapping snapshots and strict CPU
+state-dictionary loading are retained. State-dictionary reconstruction
+derives history length from the existing environment configuration.
+
+BGEnv and T05/T06 provenance resolve relative `RL4BG_ROOT` values against
+the repository root and preserve absolute paths. The pinned checkout stays
+unchanged. No seed allocation, metric, protocol, formula or hyperparameter
+was changed. T05 documents the inherited repeated low-limit reduction for
+split meals; changing that behavior remains subject to owner approval.

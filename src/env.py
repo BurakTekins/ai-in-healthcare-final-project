@@ -101,7 +101,7 @@ class BGEnv:
                 "RL4BG_ROOT is not configured. Load .env with "
                 "uv run --locked --env-file .env; see README.md Agent setup."
             )
-        source = Path(root).resolve()
+        source = (Path(__file__).resolve().parents[1] / root).resolve()
         patient_table = source / "bgp/simglucose/params/vpatient_params.csv"
         if not source.is_dir() or not patient_table.is_file():
             raise FileNotFoundError(
