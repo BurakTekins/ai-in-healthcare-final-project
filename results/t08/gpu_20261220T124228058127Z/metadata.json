@@ -1,0 +1,135 @@
+{
+  "hardware": {
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "cuda": "12.4",
+    "cudnn": 90100,
+    "workspace": ":4096:8",
+    "driver": "620.85.02"
+  },
+  "patient": "adult#001",
+  "repeat": 0,
+  "method": "rl_scratch",
+  "revision": "4d3b9d65fdccff068d00fe100ee73ca9a17c9f41",
+  "upstream": "c9e2189d44566d195bacb2e2d3b6d3a9aed1faed",
+  "python": "3.12.16",
+  "platform": "Linux-7.3.9-300.fc45.x86_64-x86_64-with-glibc2.44",
+  "numpy": "1.26.4",
+  "torch": "2.5.1+cu124",
+  "config": {
+    "training": {
+      "epochs": 300,
+      "training_steps": 5760,
+      "validation_steps": 2880,
+      "cpu_threads": 4,
+      "strict_lower": 30,
+      "strict_upper": 1000,
+      "fallback_fraction": 0.9
+    },
+    "agent": {
+      "network": {
+        "hidden_size": 128,
+        "num_layers": 2,
+        "dilation": false
+      },
+      "optimizer": {
+        "loss_function": "huber",
+        "learning_rate": 0.0003,
+        "weight_decay": 0,
+        "gradient_max_value": null
+      },
+      "training": {
+        "batch_size": 256,
+        "discount": 0.99,
+        "reward_scale": 1,
+        "soft_target_tau": 0.005,
+        "automatic_entropy_tuning": true
+      },
+      "replay_buffer_size": 1000000
+    },
+    "env": {
+      "history_hours": 4,
+      "sample_minutes": 5,
+      "lower_bg_limit": 10,
+      "upper_bg_limit": 1000,
+      "meal_duration_minutes": 5,
+      "basal_scaling": 43.2,
+      "training_penalty": 100000,
+      "transfer_reward_bias": 100,
+      "sanity_check": {
+        "patient": "adult#001",
+        "seed": 2000000,
+        "days": 1
+      }
+    },
+    "seeds": {
+      "ranges": {
+        "training": {
+          "start": 0,
+          "end": 999999
+        },
+        "validation": {
+          "start": 1000000,
+          "end": 1999999
+        },
+        "test": {
+          "start": 2000000,
+          "end": 2999999
+        }
+      },
+      "offsets": {
+        "validation": 1000000,
+        "test": 2000000
+      },
+      "allocation": {
+        "patient_groups": [
+          "child",
+          "adolescent",
+          "adult"
+        ],
+        "patients_per_group": 10,
+        "repeats": 3,
+        "block_size": 11111
+      }
+    },
+    "metrics": {
+      "euglycemic_low": 70,
+      "euglycemic_high": 180,
+      "failure_limit": 5,
+      "risk_figure": {
+        "min_glucose": 10,
+        "max_glucose": 600,
+        "points": 5901
+      }
+    }
+  },
+  "schedule": {
+    "epochs": 100,
+    "training_steps": 5760,
+    "validation_steps": 2880
+  },
+  "training": {
+    "start": 666660,
+    "end": 677770
+  },
+  "validation": {
+    "start": 1666660,
+    "end": 1677770
+  },
+  "sha256": {
+    "scripts/train.py": "edb248f0c1da1d7db9b9b2200207b8eccef66890fe55580dc1c21667f89164e2",
+    "src/__init__.py": "aae1e0a962bcb6c6cd787c7db86af93f06f9bbdb61c30e64907278ef07216948",
+    "src/agents/__init__.py": "d0172ab7c5b0ae3135b011c3cda1210145cb82ea2a659e0f5322480bafe3f671",
+    "src/agents/replay_buffer.py": "5a87627d187ef61481f5484cf0d0fed8625f878d82bdca960c8d6012d4d3138b",
+    "src/agents/sac_gru.py": "f0293ad298d7247dd8ae9ad71bea2a9114f1628a5c8e4424bb92410e84b53778",
+    "src/checkpoints.py": "c925db07431a4a70980557c600cf5dcf9ce3bc5000f83e0e06a4eb75022b36f2",
+    "src/controllers/__init__.py": "6a7660977452fcb0756ec90f39e3aa4d2b7dd6e5d92074250b23a838cad79f79",
+    "src/controllers/base.py": "88062cf363bfb8af4e16f2548af6620790e573716fe5f740333133177d6fa00a",
+    "src/env.py": "2eb92c24441fdc35bf02176d924e63a425720de1ed4f07ea91f5ba5461309eae",
+    "src/meals.py": "e1f37e95bc3d351da24ee6abe05f7b66651f44c212471adc3da8b6e9fba63445",
+    "src/metrics.py": "0f66752c509decb2a7b6ac54827b2a14ce8a439b7e7b48b59346a9baa9fffe35",
+    "src/seeds.py": "933eda664226828928dee9526a82bd4dac6e436d0f2f4b554d7fd1911afbba32",
+    "src/training.py": "dc848d0f05bc08cb46e7c89ff2392d18d21a4bdcea31564a342312d76402e1bf",
+    "uv.lock": "9cee2b2c64545f261349ce34cecea5512d995874f5d7d9818d74263199da9f9d"
+  }
+}

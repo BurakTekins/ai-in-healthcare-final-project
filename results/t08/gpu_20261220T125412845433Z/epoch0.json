@@ -1,0 +1,16 @@
+{
+  "epoch": 0,
+  "source": "Independent seeded initialization, excluded from checkpoint selection",
+  "validation_seed": 1666660,
+  "validation_sensor": 1666661,
+  "validation_steps": 2880,
+  "mean_return": -116.92927170407557,
+  "max_bg": 1027.9398134526832,
+  "negative_steps": 0,
+  "mean_risk": 116.92927170407567,
+  "pct_eu": 2.8125,
+  "pct_hypo": 0.0,
+  "pct_hyper": 97.1875,
+  "min_bg": 89.79579575638516,
+  "failure": false
+}

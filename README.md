@@ -272,3 +272,74 @@ The full 30-patient evaluation runs through T06.
 ```sh
 uv run --locked --env-file .env python -m pytest -q tests/test_basal_bolus.py
 ```
+
+## T08 RL-Scratch training and checkpoint selection
+
+Use the pinned checkout, the locked CPU environment and the repository
+root. Long training runs require approval. The final T08 timing run used 100 epochs on CUDA. See the
+[measured results and scope](docs/compute_estimate.md). The following
+CPU example retains the original 300-epoch protocol.
+
+```sh
+uv run --locked --env-file .env python -m scripts.train --method rl_scratch --patient 'adult#001' --seed 0 --epochs 300
+```
+
+The seed argument is a D009 repeat (0, 1 or 2). The command prints a run
+ID. Use the same arguments and append `--resume RUN_ID` after an interruption.
+Keep the original code, settings, environment and all checkpoint files.
+Restart repeats the interrupted epoch from the previous completed boundary.
+A new invocation without `--resume` creates a separate run.
+
+- `results/t08/RUN_ID/` contains metadata, attempt history, epoch metrics,
+  four selection outcomes and Figure 5a.
+- `checkpoints/t08/RUN_ID/` is local and ignored. Human-readable epoch 1
+  corresponds to `itr_0.pt`. Each checkpoint contains network and optimizer
+  states, validation measurements, random states and that epoch's replay
+  transitions. Recovery rebuilds the ring buffer from consecutive files.
+- `selection.json` reports one-based epochs. Use `released` for D006.
+  `fallback` and `threshold` explain its glucose filter. The E4 alternatives
+  are `final`, `minimum_risk` and `strict`. A null strict epoch means no
+  recorded trajectory remained inside the inclusive 30–1,000 mg/dL band.
+
+See [compute estimates and limits](docs/compute_estimate.md) before planning
+a full run. T08 uses the released scaled training environment with guarded
+resets and a separate BGEnv for each validation episode.
+
+### Optional T08 GPU comparison
+
+The default training device remains CPU. To reproduce the authorized
+Linux CUDA comparison, use a separate project-local uv environment and
+keep the CPU lockfile and `.venv` intact. The first two commands prepare
+the environment once. The NVIDIA driver must be available to the process.
+
+```sh
+export UV_PROJECT_ENVIRONMENT=.tools/t08-gpu
+uv sync --locked --no-install-package torch
+uv pip install --python .tools/t08-gpu/bin/python 'torch==2.5.1+cu124' --index https://download.pytorch.org/whl/cu124
+uv pip check --python .tools/t08-gpu/bin/python
+export CUBLAS_WORKSPACE_CONFIG=:4096:8
+OMP_NUM_THREADS=4 uv run --no-sync --env-file .env python -m pytest -q tests/test_training_device.py
+# With permission for two epochs
+uv run --no-sync --env-file .env python -m scripts.train --method rl_scratch --patient 'adult#001' --seed 0 --epochs 2 --device cuda
+unset UV_PROJECT_ENVIRONMENT CUBLAS_WORKSPACE_CONFIG
+```
+
+Use the GPU environment and `--device cuda` again to resume a GPU run.
+The CLI requires CUDA when requested. It prefixes new GPU run IDs with
+`gpu_` and records device details in the run metadata. Keep `--no-sync`
+for this isolated environment because the project lock selects CPU Torch.
+The GPU package inventory for the measured run accompanies its metrics.
+
+### Export a T08 policy for T06
+
+After selection, set `run_id` to the run directory name and `epoch` to
+the one-based released epoch in `selection.json`. Export the policy on CPU.
+
+```sh
+directory="checkpoints/t08/$run_id"
+uv run --locked --env-file .env python -m scripts.export_policy \
+  "$directory/itr_$((epoch - 1)).pt" "$directory/selected_policy.pt"
+```
+
+The export contains policy weights, epoch and run metadata. It refuses
+to overwrite a file. Keep the original checkpoint sequence for resuming.

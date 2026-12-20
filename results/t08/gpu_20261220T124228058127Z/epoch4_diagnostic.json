@@ -1,0 +1,12 @@
+{
+  "stage": "validation",
+  "epoch": 4,
+  "error": "Glucose readings must be finite and nonnegative",
+  "steps": 2880,
+  "nonfinite": 0,
+  "negative": 2755,
+  "minimum": -0.004363548445492936,
+  "maximum": 244.63714817826002,
+  "first_invalid_step": 126,
+  "first_invalid_value": -0.004363548445492936
+}

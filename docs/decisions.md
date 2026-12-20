@@ -482,6 +482,111 @@ The full 30-patient BB protocol and its runtime were not run in T06 setup;
 the retained two-rollout, one-day BB check is explicitly a functional smoke
 check, not a replication experiment or a full-scale compute estimate.
 
+## T08 integration and timing scope — 2026-12-20
+
+T08 follows D008 with 5,760 online training steps and 2,880 validation
+steps per epoch. The pinned `bgp/rlkit/samplers/util.py` rollout stops
+at a terminal transition. For validation the project instead completes
+the approved horizon as in T07. Only training uses the D012 penalty and
+automatic terminal resets. All validation lengths therefore tie in the
+D006 length filter. Report the mean step reward and arithmetic mean Magni
+risk from evaluated samples, excluding history initialization. Figure 5a
+uses unpenalized training and validation risks so the curves share a scale.
+
+The adapter uses the pinned online step, update and `get_best_itr` methods.
+The upstream CSV label `Test Rewards Mean` carries validation rewards only.
+The first validation seed uses index 1, matching the first released reset.
+Validation and training have independent counters. Each training reset
+checks both upcoming increments. An exhausted block stops the attempt.
+The latest complete epoch is the restart boundary. Store only new replay
+transitions per epoch to avoid duplicating the entire million-slot buffer.
+
+The user authorized two full epochs on adult#001 for local timing due
+to the projected CPU cost. This preliminary measurement informed the
+subsequent GPU timing runs. The T09 protocol remains unchanged.
+
+## T08 device comparison — 2026-12-20
+
+The user authorized an isolated CUDA timing run on the local RTX 4070
+Laptop GPU. Keep CPU as the default and preserve the CPU results. Use
+the same PyTorch release, training settings, D009 patient and repeat,
+and D008 horizons. The simulator stays on the CPU. Save the CUDA RNG
+state with the CPU, NumPy and Python states and require matching device
+metadata for resume. The CUDA wheel and runtime packages live in a
+separate uv environment. The project dependency files are unchanged.
+
+The comparison measures wall time. Different random draws and numerical
+rounding can change actions, terminal transitions and training reset
+counts even with the same initial seed. Keep both results and report
+their validation outcomes separately. Do not choose a device based on
+which validation risk is lower.
+
+## T08 simulator and inference overhead — 2026-12-20
+
+A short profile of the CUDA run showed repeated pandas lookups for
+unchanged parameters in the pinned simulator. After initialization, the
+T08 adapter caches patient attributes and pump keys using the original
+scalar values. Only T08-owned instances are affected. The pinned equations,
+integrator, tolerance, pump rounding and seed increments are unchanged.
+
+Action collection runs without autograd. The subsequent SAC update still
+builds gradients at each eligible step. Validation uses inference mode.
+The previous GPU run remains the reference for a two-epoch comparison
+with the same precision, patient, repeat, step counts and batch size.
+
+## T08 CUDA action transfers and critic derivatives — 2026-12-20
+
+The pinned policy's NumPy interface copies all forward outputs back to
+the CPU. For T08 CUDA rollouts, call the same forward method and copy
+only the action. The policy keeps the same sampling and deterministic
+branches. Target value estimates still use the released soft update.
+Their detached TD targets do not require an autograd graph.
+
+The Q loss trains the critic with replay actions. On the separate policy
+forward pass, retain the derivative of Q with respect to the action.
+Computing additional Q parameter gradients here would be redundant because
+the deferred Adam step already saved the critic gradients before policy
+backpropagation. Disable those parameter derivatives only for this forward
+pass, restoring trainability even on failure. Retain them on statistics
+batches for the original RL4BG gradient diagnostics. No changes were made
+to loss formulas, update order, precision or the pinned checkout.
+
+The action and gradient tests compare the optimized path with the original
+policy, including the next random draw, repeated updates and optimizer state.
+The full two-epoch comparison is recorded in [compute estimates](compute_estimate.md).
+
+## T08 finite simulator undershoots and timing scope — 2026-12-20
+
+The first 100-epoch attempt on adult#001, repeat 0, stopped after three
+saved epochs. A replay of epoch 4 reproduced the [validation error](../results/t08/gpu_20261220T124228058127Z/epoch4_diagnostic.json).
+The first negative BG occurred at step 126. There were 2,755 negative
+samples and no nonfinite samples in the 2,880-step trajectory. T03 rejects
+negative inputs. These simulated values are physiologically invalid.
+
+T08 keeps the T03 path for nonnegative inputs. For finite trajectories
+crossing zero it uses the pinned Magni function on each raw sample.
+D011 bounds only the logarithm argument. The thresholds in
+`config/metrics.yaml` apply to raw samples, including the D012 failure
+check. Record negative counts and raw minima, retain the entire horizon
+and stop on nonfinite inputs. A failed validation remains in the metrics
+and is subject to the unchanged D006 selection rule.
+
+The authorized timing budget is 100 epochs on one GPU because of laptop
+runtime constraints. Keep the 300-epoch default and the original T09–T11
+protocol. The changed source hashes require a fresh run with the same
+patient and repeat. Preserve the earlier attempt. The separate seeded
+epoch-zero validation is descriptive and excluded from selection.
+
+## T08 final timing scope — 2026-12-20
+
+The task owner confirmed 100 epochs as the final T08 timing budget under
+the allowed deviations in project.md. The [measured throughput](compute_estimate.md)
+projects to 6.82 hours for one 300-epoch run and 109.20 serial GPU hours
+for a core repeat. The laptop cannot sustain that schedule within the
+available time. No additional T08 timing run is planned. Keep 300 as
+the default. This decision applies only to T08. Include the reduced
+budget and its rationale in the final report.
+
 ## T05/T06 audit corrections — 2026-12-20
 
 Checkpoint loading now also accepts the bare MakeDeterministic or
