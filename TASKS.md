@@ -146,6 +146,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 ## T05: PID and PID-MA baselines with per-patient tuning (Core)
 
 - **Owner:** Arda
+- **Branch:** `task/t05-pid-controllers`
 - **Goal:** The no-announcement baseline (PID) and the announcement baseline (PID-MA).
 - **Depends on:** T01, T03, T04 (meal bolus for PID-MA), T06 for evaluation.
 - **What to do:**

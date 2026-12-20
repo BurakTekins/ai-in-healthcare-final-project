@@ -167,6 +167,35 @@ for definitions and the coefficient evidence. Generate the risk figure:
 uv run --locked --env-file .env python -m scripts.plot_risk
 ```
 
+## T05 PID and PID-MA
+
+`src/controllers/pid.py` wraps the released signed-error PID. Both PID and
+PID-MA use the owner-approved 140 mg/dL target and patient basal during
+tuning and evaluation. PID-MA adds the signed T04 meal bolus and clamps
+the combined dose once. Settings are in `config/pid.yaml`.
+
+```python
+from src.controllers.pid import PIDController, PIDMAController
+
+# Explicit initial-grid gains for a functional check; these are not tuned.
+controller = PIDController(kp=-1e-4, ki=-1e-6, kd=-1e-3)
+# For PID-MA, use PIDMAController and BGEnv(..., announce_meals=True).
+controller.reset(info["patient_params"])
+dose = controller.act(obs, info)
+```
+
+Preview a per-patient validation-only search without running simulations:
+
+```sh
+uv run --locked --env-file .env python -m scripts.tune_pid --method pid --patient 'adult#001'
+```
+
+Execution requires an explicit `--run` and a new `--output-dir`. Full
+searches have not been run. On completion, the command appends selected
+gains to `results/pid_gains.csv` and retains the run records and comparison
+with published Tables 4–5. See [T05 notes](docs/t05_pid.md) for the approved
+methodological differences, provenance, smoke check and pending T06 work.
+
 ## T07 SAC-GRU agent
 
 `src/agents/sac_gru.py` wires the released Soft Actor-Critic with the GRU

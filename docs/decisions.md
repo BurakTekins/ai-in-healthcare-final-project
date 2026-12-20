@@ -395,3 +395,48 @@ not use it; T10 must record which one it uses.
 
 No experiment was run for this task. The acceptance criteria in TASKS.md
 require the full 30-patient protocol through T06 and remain unevaluated.
+
+## D015 — PID tuning and controller consistency — 2026-12-20
+
+Approved by the T05 owner before dependent tests and implementation · T05.
+Preserve D005's released signed-error PID, cumulative error, previous-error
+initialization and negative gains. Use a 140 mg/dL setpoint and each patient's
+basal rate for both tuning and evaluation, for PID and PID-MA. The released
+`bgp/pid_tester.py` instead tunes at 120 without a basal term, while
+`bgp/pid_data_collection.py` evaluates at 140 with basal. The consistent
+configuration here follows the latter and is a documented deviation from
+that tuning script, not an exact reproduction of its tuning behavior.
+PID-MA adds the unchanged signed T04 meal bolus to the signed PID dose and
+clamps the combined dose once at zero; do not add T04 basal a second time.
+Both controllers consume CGM and return five-minute doses at the D003
+boundary. T04's exact announcements and cooldown behavior are retained.
+
+Keep the released initial grids: kp = [-1e-5, -1e-4, -1e-3],
+ki = [-1e-7, -1e-6, -1e-5], kd = [-1e-4, -1e-3, -1e-2]. Keep three search
+rounds, three validation rollouts and ten days per rollout. Select by median
+rollout-mean Magni risk, as required by T05/D011; the released tuning script
+selects the mean instead. Reuse the same validation scenarios across all
+candidates and rounds. Never select candidates using test seeds or results.
+
+The pinned tuning script calls `update_grid_dict`, but that function is
+absent from the pinned checkout. The owner approved an explicit replacement:
+after each round, use five logarithmically spaced negative gains around the
+best-so-far gain on each axis. The first refinement spans a factor of ten on
+either side; subsequent refinement halves the log10 half-width. This keeps
+negative signs, includes the center and narrows the range without importing
+or running the executable upstream tuner. Stable ties keep the first
+candidate encountered. This replacement is an approved methodological
+completion, not a recovered implementation of the missing helper.
+
+The owner authorized code and small smoke checks, but explicitly deferred
+the full search. The full 30-patient PID/PID-MA evaluation still depends on
+T06. No tuned gains or replication outcome can be claimed before those runs.
+
+Validation seeds use disjoint pairs within the assigned validation block:
+base = block.start + 2 x rollout_id, with sensor seed base + 1 checked before
+simulation. The same pairs are deliberately reused across candidates,
+rounds and the two methods for matched comparisons. A fresh BGEnv and a
+fresh/reset controller are used for each rollout, and all ten days are
+scored without stopping on the training terminal flag. No reward penalties
+enter the mean Magni risk. This implements the existing D009/D011/D012
+requirements for T05 and does not resolve RL-training reset capacity in T08.
