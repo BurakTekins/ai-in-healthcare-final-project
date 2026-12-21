@@ -26,12 +26,30 @@ throughput throughout transfer. Exclude evaluation on test seeds, extra
 transfer evaluations and retries. Patient and device differences may
 change throughput. Reassess scope before launching other tasks.
 
+### D009 capacity before a 300-epoch run
+
+Each patient and repeat has separate 11,111-seed training and validation
+blocks. The [T07 pilot](../results/t07_pilot/20261219T175511510410Z/validation.csv)
+advanced the training counter by 279 in three epochs on adult#001.
+The [100-epoch GPU run](../results/t08/gpu_20261220T125412845433Z/metrics.csv)
+advanced it from 666660 to 667577. At constant rates of 93 and 9.17
+increments per epoch, the projections are 27,900 and 2,751 increments
+over 300 epochs. Allow for initialization and the final sensor increment.
+Reset frequency varies with the policy and patient. Neither projection
+guarantees capacity. Confirm the training allocation with the task owner
+before launching 300 epochs. On exhaustion, stop and retain the run.
+
+New stride-2 validations use indices 1 through 600 over 300 epochs.
+This fixed validation budget is independent of training resets.
+
 ### Observed validation outcomes
 
 [Figure 5a](../results/t08/gpu_20261220T125412845433Z/figure5a.png) and the
 [metrics](../results/t08/gpu_20261220T125412845433Z/metrics.csv) cover 576,000 training steps,
-288,000 validation steps and 570,241 SAC updates. Each validation used
-a different scenario. The [initial risk](../results/t08/gpu_20261220T125412845433Z/epoch0.json)
+288,000 validation steps and 570,241 SAC updates. All T08 timing runs in this report used stride 1.
+Each epoch's sensor seed became the next epoch's base seed. The reported
+risks, Figure 5a and selection outcomes describe that historical schedule.
+Keep them separate from new stride-2 validations. The [initial risk](../results/t08/gpu_20261220T125412845433Z/epoch0.json)
 was 116.93. The comparison is descriptive and uses no test scenarios.
 
 | Selection | Epoch | Mean Magni risk | Minimum BG | Maximum BG |
@@ -202,9 +220,3 @@ test rollouts, extra transfer evaluations, disk writes and failed attempts.
 No speedup from concurrent runs or GPUs is assumed. Reassess the scope
 with the team before launching the core experiments. No reduction in
 patient count, epochs or rollout count has been adopted.
-
-D009 allows 11,111 effective seeds per block. In the T07 pilot the training
-scenario counter advanced by 279 in three epochs. A constant rate would
-exceed the block before epoch 300. Learning can change reset frequency.
-This extrapolation cannot establish capacity. Stop on exhaustion and retain
-the run for a new allocation decision.

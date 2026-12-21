@@ -28,7 +28,7 @@ from bgp.simglucose.analysis.risk import magni_risk_index
 from bgp.simglucose.envs.simglucose_gym_env import DeepSACT1DEnv
 
 from src.agents.sac_gru import SACGRU, SACGRUController, build_algorithm
-from src.checkpoints import restore_epochs, save_epoch
+from src.checkpoints import restore_epochs, save_epoch, validation_pair
 from src.env import BGEnv
 from src.metrics import rollout_metrics
 from src.seeds import SeedBlock, seed_block
@@ -157,7 +157,7 @@ def build_agent(
     valid = seed_block("validation", patient, repeat)
     seed = train.seed_at(0)
     train.seed_at(1)
-    valid.seed_at(schedule.epochs + 1)
+    validation_pair(valid, schedule.epochs)
     random.seed(seed)
     torch.manual_seed(seed)
     env = _TrainingEnv(
@@ -294,9 +294,7 @@ def train_epoch(agent: SACGRU) -> dict:
 @torch.inference_mode()
 def validate(agent: SACGRU, epoch: int) -> dict:
     """Evaluate a fresh D009 scenario for the D008 validation horizon."""
-    block = agent.env.block
-    seed = block.seed_at(epoch)
-    sensor = block.seed_at(epoch + 1)
+    seed, sensor = validation_pair(agent.env.block, epoch)
     env = BGEnv(agent.training_env.patient_name, seed, None)
     env.set_reward_mode("evaluation")
     obs, info = env.reset()
