@@ -600,3 +600,12 @@ the repository root and preserve absolute paths. The pinned checkout stays
 unchanged. No seed allocation, metric, protocol, formula or hyperparameter
 was changed. T05 documents the inherited repeated low-limit reduction for
 split meals; changing that behavior remains subject to owner approval.
+
+## T08 validation seed pairs — 2026-12-20
+
+Under D009, preserve the first validation base at index 1. For one-based
+epoch e use base index 2e - 1 and sensor index 2e. Check the last pair
+before training and verify every saved pair on resume. The historical
+T08 timing runs used stride 1, as documented in the
+[compute estimate](compute_estimate.md). Keep those results unchanged.
+Training reset behavior and block sizes remain unchanged.

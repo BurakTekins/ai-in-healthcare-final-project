@@ -303,7 +303,10 @@ A new invocation without `--resume` creates a separate run.
 
 See [compute estimates and limits](docs/compute_estimate.md) before planning
 a full run. T08 uses the released scaled training environment with guarded
-resets and a separate BGEnv for each validation episode.
+resets and a separate BGEnv for each validation episode. For one-based
+epoch e, validation uses D009 block indices (2e - 1, 2e) for the base
+and sensor. Keep the original code for historical stride-1 checkpoints.
+Confirm training seed capacity with the task owner before a 300-epoch run.
 
 ### Optional T08 GPU comparison
 

@@ -10,6 +10,7 @@ import numpy as np
 import torch
 
 from src.agents.sac_gru import SACGRU
+from src.seeds import SeedBlock
 
 
 NETWORKS = ("policy", "qf", "vf", "target_vf")
@@ -18,6 +19,14 @@ OPTIMIZERS = ("policy_optimizer", "qf_optimizer", "vf_optimizer",
 FIELDS = ("_observations", "_actions", "_rewards", "_terminals",
           "_next_obs")
 COUNTERS = ("_n_env_steps_total", "_n_train_steps_total", "_n_rollouts_total")
+
+
+def validation_pair(block: SeedBlock, epoch: int) -> tuple[int, int]:
+    """Reserve a disjoint base and sensor pair for each one-based epoch."""
+    if type(epoch) is not int or epoch < 1:
+        raise ValueError("Expected a positive validation epoch")
+    sensor_index = 2 * epoch
+    return block.seed_at(sensor_index - 1), block.seed_at(sensor_index)
 
 
 def _indices(agent: SACGRU, end: int) -> np.ndarray:
@@ -75,6 +84,9 @@ def restore_epochs(
         row = state["row"]
         if state["metadata"] != metadata or row["epoch"] != index + 1:
             raise ValueError(f"Incompatible checkpoint {path}")
+        expected = validation_pair(agent.env.block, row["epoch"])
+        if (row["validation_seed"], row["validation_sensor"]) != expected:
+            raise ValueError(f"Inconsistent validation counters in {path}")
         end = state["counters"]["_n_env_steps_total"]
         if end != (index + 1) * agent.num_env_steps_per_epoch:
             raise ValueError(f"Unexpected replay length in {path}")
@@ -104,10 +116,6 @@ def restore_epochs(
     if env.block.seed_at(offset + 1) != row["training_sensor"]:
         raise ValueError("Inconsistent saved sensor seed")
     env.seeds = dict.fromkeys(env.seeds, env.block.seed_at(offset))
-    valid = agent.env.block
-    if (row["validation_seed"] != valid.seed_at(count)
-            or row["validation_sensor"] != valid.seed_at(count + 1)):
-        raise ValueError("Inconsistent validation counters")
     rng, keys, position, cached, gaussian = state["numpy_rng"]
     np.random.set_state((rng, keys.numpy().astype(np.uint32),
                          position, cached, gaussian))
