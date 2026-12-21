@@ -115,7 +115,8 @@ epochs. The script reuses the released online step and update methods.
 The first 5,760 transitions fill the initial replay sample pool. The first
 update occurs at step 5,760. Subsequent steps each trigger one update.
 Validation uses the deterministic controller and the full 2,880 steps at
-epoch 0 and after each epoch, with a distinct D009 validation seed each time.
+epoch 0 and after each epoch, using stride 1 for the base seed within
+the D009 validation block.
 The primary comparison is final mean Magni risk versus epoch 0. Differences
 include variation in meals and sensor noise. One run cannot isolate the
 effect of learning.
@@ -125,6 +126,13 @@ metadata, status and validation rows. This pilot does not select or retain
 models for T09. T08 owns checkpoint selection and resume support.
 
 ### Observed pilot result
+
+The recorded pilot used stride 1. Epochs 0 and 1 used (base, sensor)
+pairs (1666660, 1666661) and (1666661, 1666662). Each sensor seed became
+the next epoch's base seed. Sensor seeds themselves differed across
+epochs. This overlap limits comparisons with independent stride-2
+validation runs. The pilot script retains the original mapping for
+reproduction.
 
 The [validation rows](../results/t07_pilot/20261219T175511510410Z/validation.csv)
 and [run metadata](../results/t07_pilot/20261219T175511510410Z/metadata.json)
