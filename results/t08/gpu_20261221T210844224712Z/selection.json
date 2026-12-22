@@ -1,0 +1,8 @@
+{
+  "released": 100,
+  "threshold": 30,
+  "fallback": false,
+  "final": 100,
+  "minimum_risk": 100,
+  "strict": 100
+}

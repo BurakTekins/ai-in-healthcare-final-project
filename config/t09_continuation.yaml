@@ -1,0 +1,7 @@
+# D009 supplemental allocation, exclusively for this failed T09 attempt.
+parent_run: gpu_20261222T013333014795Z
+patient: "adolescent#002"
+repeat: 0
+completed_epochs: 79
+epochs: 100
+extension: {start: 3000000, end: 3120982}
