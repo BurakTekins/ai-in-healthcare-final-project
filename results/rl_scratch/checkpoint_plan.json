@@ -1,0 +1,239 @@
+[
+  {
+    "patient": "child#001",
+    "repeat": 0,
+    "role": "source",
+    "run_id": "gpu_20261221T164332967511Z",
+    "epoch": 66,
+    "rules": [
+      "released"
+    ],
+    "fallback": false,
+    "strict_available": true,
+    "checkpoint": "checkpoints/t09/child_001_epoch66.pt",
+    "sha256": "5b0db9955a5a493eeee8e25cf15f621b3dad02afff085ae94b25a1860e1e9542",
+    "transfer": "checkpoints/t09/child_001_transfer.pt",
+    "output_root": "results"
+  },
+  {
+    "patient": "child#002",
+    "repeat": 0,
+    "role": "target",
+    "run_id": "gpu_20261221T185609929278Z",
+    "epoch": 92,
+    "rules": [
+      "released",
+      "strict",
+      "minimum_risk"
+    ],
+    "fallback": false,
+    "strict_available": true,
+    "checkpoint": "checkpoints/t09/child_002_epoch92.pt",
+    "sha256": "fefe39718d044ce931e81b3d1123ef11673b431587ab5737cdd56ba031e9d03b",
+    "transfer": null,
+    "output_root": "results"
+  },
+  {
+    "patient": "child#002",
+    "repeat": 0,
+    "role": "target",
+    "run_id": "gpu_20261221T185609929278Z",
+    "epoch": 100,
+    "rules": [
+      "final"
+    ],
+    "fallback": false,
+    "strict_available": true,
+    "checkpoint": "checkpoints/t09/child_002_epoch100.pt",
+    "sha256": "77a75165c57b32d5d6f34ef416e3d5d3be13904bbb18e9ccf851c469937da66a",
+    "transfer": null,
+    "output_root": "results/t09_final"
+  },
+  {
+    "patient": "child#003",
+    "repeat": 0,
+    "role": "target",
+    "run_id": "gpu_20261221T210844224712Z",
+    "epoch": 100,
+    "rules": [
+      "released",
+      "strict",
+      "minimum_risk",
+      "final"
+    ],
+    "fallback": false,
+    "strict_available": true,
+    "checkpoint": "checkpoints/t09/child_003_epoch100.pt",
+    "sha256": "bed1e7edac1de5a8b882752cd047f781d61533ce3f7b6ca420ca197c0cc08e1b",
+    "transfer": null,
+    "output_root": "results"
+  },
+  {
+    "patient": "adolescent#001",
+    "repeat": 0,
+    "role": "source",
+    "run_id": "gpu_20261221T232117240286Z",
+    "epoch": 68,
+    "rules": [
+      "released"
+    ],
+    "fallback": false,
+    "strict_available": true,
+    "checkpoint": "checkpoints/t09/adolescent_001_epoch68.pt",
+    "sha256": "4be803ddb165aaeb65c397bc5f3501a7e626d25176a95d0bc26aedea85c90169",
+    "transfer": "checkpoints/t09/adolescent_001_transfer.pt",
+    "output_root": "results"
+  },
+  {
+    "patient": "adolescent#003",
+    "repeat": 0,
+    "role": "target",
+    "run_id": "gpu_20261222T031911834177Z",
+    "epoch": 95,
+    "rules": [
+      "released",
+      "strict",
+      "minimum_risk"
+    ],
+    "fallback": false,
+    "strict_available": true,
+    "checkpoint": "checkpoints/t09/adolescent_003_epoch95.pt",
+    "sha256": "2b0bd702f8504f0605243f955fc0d102def3d626ddac1f936eed1a027707e9ca",
+    "transfer": null,
+    "output_root": "results"
+  },
+  {
+    "patient": "adolescent#003",
+    "repeat": 0,
+    "role": "target",
+    "run_id": "gpu_20261222T031911834177Z",
+    "epoch": 100,
+    "rules": [
+      "final"
+    ],
+    "fallback": false,
+    "strict_available": true,
+    "checkpoint": "checkpoints/t09/adolescent_003_epoch100.pt",
+    "sha256": "5794557f55034793f5bb06c631a7df215f7982365c5e51ff19d5331fd8cd73f2",
+    "transfer": null,
+    "output_root": "results/t09_final"
+  },
+  {
+    "patient": "adult#001",
+    "repeat": 0,
+    "role": "source",
+    "run_id": "gpu_20261222T053200962268Z",
+    "epoch": 94,
+    "rules": [
+      "released"
+    ],
+    "fallback": false,
+    "strict_available": true,
+    "checkpoint": "checkpoints/t09/adult_001_epoch94.pt",
+    "sha256": "33146904f4204a94ad62f55e15fe5eff0323de456006aeba4c5fe9b4e4834030",
+    "transfer": "checkpoints/t09/adult_001_transfer.pt",
+    "output_root": "results"
+  },
+  {
+    "patient": "adult#002",
+    "repeat": 0,
+    "role": "target",
+    "run_id": "gpu_20261222T074431553807Z",
+    "epoch": 80,
+    "rules": [
+      "released",
+      "strict",
+      "minimum_risk"
+    ],
+    "fallback": false,
+    "strict_available": true,
+    "checkpoint": "checkpoints/t09/adult_002_epoch80.pt",
+    "sha256": "398cecafdf08b5601f7b7ca3c6b8a50c9bba4231ea9605d068bacce225b644c6",
+    "transfer": null,
+    "output_root": "results"
+  },
+  {
+    "patient": "adult#002",
+    "repeat": 0,
+    "role": "target",
+    "run_id": "gpu_20261222T074431553807Z",
+    "epoch": 100,
+    "rules": [
+      "final"
+    ],
+    "fallback": false,
+    "strict_available": true,
+    "checkpoint": "checkpoints/t09/adult_002_epoch100.pt",
+    "sha256": "ba868754a13879b69f842793558096899cbff4cf008ec61a5a75b723b1719d7d",
+    "transfer": null,
+    "output_root": "results/t09_final"
+  },
+  {
+    "patient": "adult#003",
+    "repeat": 0,
+    "role": "target",
+    "run_id": "gpu_20261222T095651581069Z",
+    "epoch": 70,
+    "rules": [
+      "released",
+      "strict",
+      "minimum_risk"
+    ],
+    "fallback": false,
+    "strict_available": true,
+    "checkpoint": "checkpoints/t09/adult_003_epoch70.pt",
+    "sha256": "397bf2dc19f2bd345c75bf07f9011eeef5ea83314268808978309882ff42e6f0",
+    "transfer": null,
+    "output_root": "results"
+  },
+  {
+    "patient": "adult#003",
+    "repeat": 0,
+    "role": "target",
+    "run_id": "gpu_20261222T095651581069Z",
+    "epoch": 100,
+    "rules": [
+      "final"
+    ],
+    "fallback": false,
+    "strict_available": true,
+    "checkpoint": "checkpoints/t09/adult_003_epoch100.pt",
+    "sha256": "15341eb8699484ddfb146dad549af984bdc5504f13d4cae3fb1aff07ecc7f94c",
+    "transfer": null,
+    "output_root": "results/t09_final"
+  },
+  {
+    "patient": "adolescent#002",
+    "repeat": 0,
+    "role": "target",
+    "run_id": "gpu_20261222T013333014795Z_continued",
+    "epoch": 2,
+    "rules": [
+      "released",
+      "strict",
+      "minimum_risk"
+    ],
+    "fallback": false,
+    "strict_available": true,
+    "checkpoint": "checkpoints/t09/adolescent_002_epoch2.pt",
+    "sha256": "1ca318b1132029cbae1a192b8c6cf21849212b55a1f7e7ce0e73a65b73392e3e",
+    "transfer": null,
+    "output_root": "results"
+  },
+  {
+    "patient": "adolescent#002",
+    "repeat": 0,
+    "role": "target",
+    "run_id": "gpu_20261222T013333014795Z_continued",
+    "epoch": 100,
+    "rules": [
+      "final"
+    ],
+    "fallback": false,
+    "strict_available": true,
+    "checkpoint": "checkpoints/t09/adolescent_002_epoch100.pt",
+    "sha256": "df903a5134b71a1fefa0823773f88b38d1213f969410281f1fba8835f5891c47",
+    "transfer": null,
+    "output_root": "results/t09_final"
+  }
+]

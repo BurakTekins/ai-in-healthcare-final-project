@@ -346,3 +346,73 @@ uv run --locked --env-file .env python -m scripts.export_policy \
 
 The export contains policy weights, epoch and run metadata. It refuses
 to overwrite a file. Keep the original checkpoint sequence for resuming.
+
+## T09 recovery for adolescent#002
+
+See the [D009 exception](docs/decisions.md#d009-t09-supplemental-training-allocation--2026-12-22).
+Use the original T09 revision and T08 GPU environment, including the same
+driver and pinned upstream checkout. Keep the failed attempt and its
+79 checkpoint files in place. The recovery script validates the original
+metadata and restores the replay, networks, optimizers and random states.
+
+```sh
+export UV_PROJECT_ENVIRONMENT=.tools/t08-gpu
+export CUBLAS_WORKSPACE_CONFIG=:4096:8
+export OMP_NUM_THREADS=4
+uv run --no-sync --env-file .env python -m scripts.t09_continue --check-only
+```
+
+With authorization, omit `--check-only` to continue. The script creates a
+separate run ending in `_continued` under `results/t08` and `checkpoints/t08`.
+The first 79 checkpoint copies carry the continuation metadata alongside
+the unchanged original state. After interruption, the same command resumes
+from the last complete checkpoint in that archive. Use the continuation's
+selection for downstream evaluation, retaining the original failure in
+`results/rl_scratch/training_runs.csv`.
+
+## T09 matched evaluation
+
+The [training log](results/rl_scratch/training_runs.csv) identifies one
+completed repeat per D010 patient. This run used 100 epochs on the laptop
+GPU. See the [T09 report](results/rl_scratch/README.md) for the reduced
+budget, recovery and outcome limitations. Use the project CPU environment
+for evaluation after training. The following commands require the local
+T08 checkpoints and authorization for the full experiment.
+
+```sh
+unset UV_PROJECT_ENVIRONMENT
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+uv run --locked --env-file .env python -m scripts.t09_evaluate --method rl_scratch --workers 8
+uv run --locked --env-file .env python -m scripts.t09_report
+```
+
+The first command exports the policies and three T11 network bundles
+under `checkpoints/t09`. It checks existing exports and skips existing
+evaluation directories, including failed attempts. Inspect all retained
+errors even when a rerun skips them. T06 records failed jobs and the
+batch exits with an error after attempting the remaining checkpoints.
+The report independently checks the raw trajectories, frozen checkpoint
+hashes and paired test seeds. It accepts only complete finite traces
+with either matching T06 metrics or the documented negative BG error.
+Original T06 manifests and partial summaries remain authoritative for
+T06 execution status. Preserve local raw data for auditing.
+
+### T09 PID reference
+
+The authorized subset covers PID on the six D010 targets at repeat 0.
+Use a fresh results directory for reproduction. The search requires
+that both `results/pid_gains.csv` and `results/t09_pid_validation` are
+absent. Keep existing runs intact. Use the CPU settings above with the
+Linux process pool. Run the evaluation only after all six selections
+have been frozen.
+
+```sh
+uv run --locked --env-file .env python -m scripts.t09_pid_search --run --workers 16
+uv run --locked --env-file .env python -m scripts.t09_evaluate --method pid --workers 8
+uv run --locked --env-file .env python -m scripts.t09_report --with-pid
+```
+
+The [gains table](results/pid_gains.csv) references each validation
+manifest. The [matched results](results/rl_scratch/t09_vs_pid.csv)
+summarize the same 600 patient-scenario pairs for both methods. The
+full 30-patient T05 experiment and PID-MA remain separate.

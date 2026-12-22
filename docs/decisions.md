@@ -609,3 +609,92 @@ before training and verify every saved pair on resume. The historical
 T08 timing runs used stride 1, as documented in the
 [compute estimate](compute_estimate.md). Keep those results unchanged.
 Training reset behavior and block sizes remain unchanged.
+
+## T09 RL-Scratch training budget — 2026-12-21
+
+The task owner approved 100 epochs per patient for T09. The T08
+[timing estimate](compute_estimate.md) projects 61.41 GPU hours for nine
+300-epoch runs. At the measured 100-epoch rate the same nine patients
+would take about 20.35 hours, excluding evaluation. Report the shorter
+horizon when comparing results with the paper.
+
+Use repeat 0 for all six D010 targets and three transfer sources.
+Keep D008 step counts, D006 selection and D009 bounded allocation.
+Each validation uses a separate stride-2 pair. Training reset counts
+vary. Retain failed attempts and stop the affected run on exhaustion.
+The 300-epoch default and other tasks remain unchanged.
+
+## D009 T09 supplemental training allocation — 2026-12-22
+
+The task owner approved separate training seeds for the recovery of
+adolescent#002, repeat 0. The [original attempt](../results/t08/gpu_20261222T013333014795Z/metadata.json)
+completed 79 epochs and 455,040 steps with 449,281 updates. The scenario
+counter advanced 11,081 times, including 11,002 terminal resets. The
+sensor guard stopped epoch 80 before index 11,111. Retain this failure
+and all original files. The discarded partial epoch contributes no
+updates to the resumed state.
+
+The original one-million training range has only ten unassigned values.
+Expanding all blocks would move other patients and repeats. Reserve
+3,000,000 through 3,120,982 inclusive as a training-only exception,
+outside all three standard ranges. It is exclusive to this continuation
+and does not change any existing interval, launch offset or test pairing.
+The [recovery plan](../config/t09_continuation.yaml) fixes the scope.
+Index 0 is the initial counter. At most 21 × (5,760 + 1) = 120,981
+increments are possible for epoch starts and terminal or path resets.
+Reserve one further increment for the final sensor.
+
+Restore the complete epoch 79 state and replay with the original
+metadata checks. Change only the training seed counter at the next
+epoch boundary. Epoch 80 starts at scenario 3,000,001 and sensor
+3,000,002. Keep D009 validation pairs indexed by absolute epoch, D008
+step counts, reward, reset behavior and D006 selection over all 100
+epochs. The new training streams change the subsequent trajectory.
+Report the interruption and this allocation when comparing methods.
+The continuation is part of the same repeat, never a second sample.
+No other method or patient receives this exception.
+
+## T09 execution record — 2026-12-22
+
+The approved laptop budget was one repeat of 100 epochs per D010
+patient. This is a reduced-budget run relative to the 300-epoch schedule.
+Use the same D008 steps per epoch. The D009 recovery above applies only
+to adolescent#002. The three source patients are evaluated separately
+and excluded from all target comparisons.
+
+The checkpoint plan records D006 and E4 selections from validation.
+Rules selecting the same epoch share a single T06 evaluation on the
+same D009 pairs. No test observation participates in model selection.
+
+T06 writes a full raw trace before calling T03. A negative simulator
+reading causes T03 to reject the trace and T06 to retain a failed run.
+For a separate T09 audit, use the existing T08 finite-undershoot path
+only when the error, seeds and full horizon match. Preserve every raw
+value, apply the D011 logarithm guard only in the risk formula and count
+D012 failures on raw minima. Check all other scores against T06. No
+T06 status is changed. Missing samples, nonfinite readings and other
+errors prevent the report. These simulation artifacts limit interpretation.
+
+## T09 matched PID subset — 2026-12-22
+
+After coordination with the T05 owner, the T09 owner authorized preparing
+the six repeat-0 PID references for T09. The earlier D015 deferral remains
+in the historical record. This execution covers only the six targets,
+without PID-MA or the rest of the 30-patient protocol.
+
+Use the T05 controller, configuration, validation seed allocator,
+refinement routine and output format. Process validation trajectories
+in parallel and read results in the original grid order. Rank all
+candidates seen so far by median rollout risk and keep the first tie.
+Each patient has 27 + 125 + 125 candidates with the same three validation
+scenarios. Validation uses the T08 simulator parameter cache and finite
+undershoot handling described above. Keep raw minima and failure flags,
+including negative simulator artifacts, and reject nonfinite trajectories.
+No test seeds or outcomes enter this search. Pass the frozen gains to
+T06 and use the same paired T09 audit as for RL-Scratch.
+
+The earlier deferred searches are archived in `results/t09_pid_search`.
+A subsequent search was interrupted before selection due to inconsistent
+CSV field order for negative traces. Its files remain under
+`results/t09_pid_columns_interrupted`. Start all six searches afresh
+with fixed field order and retain the full validation tables separately.
