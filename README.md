@@ -416,3 +416,21 @@ The [gains table](results/pid_gains.csv) references each validation
 manifest. The [matched results](results/rl_scratch/t09_vs_pid.csv)
 summarize the same 600 patient-scenario pairs for both methods. The
 full 30-patient T05 experiment and PID-MA remain separate.
+
+## T12 statistics and results tables
+
+`src/tables.py` builds our Table 1 from the per-rollout results and runs the
+comparisons listed in project.md section 8. Inputs, cohorts, published values
+and comparisons live in `config/tables.yaml`.
+
+```sh
+uv run --locked --env-file .env python -m scripts.make_tables --cohort core
+```
+
+This writes `results/table1_ours.csv`, `results/table1_ours.md` and
+`results/stat_tests.csv`. Use `--cohort all` for the 30-patient baseline
+table, `--suffix` to keep a run beside an existing one and `--skip-missing`
+to build a partial table while some arms are still being evaluated; omitted
+arms are printed and recorded. Risk uses Mood's median test and failure
+rates the binomial test, as described in the T12 entry of
+[decisions.md](docs/decisions.md).

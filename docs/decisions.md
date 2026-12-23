@@ -698,3 +698,45 @@ A subsequent search was interrupted before selection due to inconsistent
 CSV field order for negative traces. Its files remain under
 `results/t09_pid_columns_interrupted`. Start all six searches afresh
 with fixed field order and retain the full validation tables separately.
+
+## T12 table assembly and significance tests — 2026-12-23
+
+Implementation record for T12 under D011 and D012. No formula, threshold,
+metric definition or protocol changed. Aggregation reuses the approved T03
+`aggregate_metrics`, so medians, quartiles, mean percentages and failure
+rates follow D011 exactly.
+
+**Inputs.** `config/tables.yaml` names one source per arm. Where T06 retained
+a failed manifest because T03 rejected a trace with finite negative simulator
+glucose, the audited per-rollout tables from T09 and T10 are the input, since
+they retain every raw rollout and count D012 failures on raw minima under the
+handling already recorded for T08. Arms evaluated without that artifact may be
+read directly from the harness `summary.csv` files. A missing input file, a
+filter that matches nothing, or the same rollout appearing twice is an error;
+no arm is silently empty or partially summarized.
+
+**Mood's median test.** `scipy.stats.median_test` with its defaults
+(continuity correction, ties counted below the grand median), matching the
+T10 report so the two sets of p-values are comparable.
+
+**Failure rates.** The paper uses a binomial test. With two arms this is
+implemented as `binomtest(treatment_failures, pooled_failures, p)` where
+`p` is the treatment's share of pooled rollouts: under equal failure rates
+the failures split in that proportion. When neither arm fails, the test is
+undefined and the p-value is reported as empty rather than as zero or one.
+
+**Scope limits.** The tests pool rollouts across patients and ignore both
+within-patient dependence and the matched scenario design, exactly as noted
+for T10. The `core` cohort is the six D010 targets, which is the only cohort
+with every method. The 30-patient cohort covers baselines only and remains
+incomplete while the full T04 BB and T05 PID/PID-MA protocols are unrun;
+arms without results are listed as omitted instead of being imputed.
+RL-Trans has no results, so its comparison is recorded as skipped.
+
+**Hand-check evidence.** On 2026-12-23 the 100 BB rollouts of child#001,
+repeat 0, were recomputed from their raw trajectories with an independent
+implementation of the Magni formula and the band counts. Every per-rollout
+value agreed with the harness `summary.csv` to within 1.1e-14, and the
+median risk, mean percentages and failure rate matched both `aggregate.json`
+and the T12 table row exactly. This satisfies the TASKS.md hand-check
+criterion for T12.

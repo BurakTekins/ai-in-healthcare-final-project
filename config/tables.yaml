@@ -1,0 +1,112 @@
+# T12 table inputs, published comparison values and significance tests.
+# Patient cohorts for the two Table 1 versions.
+cohorts:
+  core:
+    - child#002
+    - child#003
+    - adolescent#002
+    - adolescent#003
+    - adult#002
+    - adult#003
+  all: null
+
+# Per-rollout inputs. "table" reads a tidy audited rollout table; "t06" reads
+# the summary.csv files written by the evaluation harness.
+sources:
+  - method: bb
+    kind: table
+    path: results/rl_ma/matched_rollouts.csv
+    select:
+      method: bb
+  - method: pid
+    kind: table
+    path: results/rl_scratch/t09_pid_rollouts.csv
+  - method: pid_ma
+    kind: table
+    path: results/rl_ma/matched_rollouts.csv
+    select:
+      method: pid_ma
+  - method: rl_scratch
+    kind: table
+    path: results/rl_scratch/t09_rollouts.csv
+    select:
+      role: target
+    select_contains:
+      rules: released
+  - method: rl_scratch_final
+    kind: table
+    path: results/rl_scratch/t09_rollouts.csv
+    select:
+      role: target
+    select_contains:
+      rules: final
+  - method: rl_ma
+    kind: table
+    path: results/rl_ma/matched_rollouts.csv
+    select:
+      method: rl_ma
+
+# Method rows in report order, with the labels used in the tables.
+methods:
+  bb: BB
+  pid: PID
+  pid_ma: PID-MA
+  rl_scratch: RL-Scratch
+  rl_scratch_final: RL-Scratch (final epoch)
+  rl_ma: RL-MA
+
+# Fox et al. (2020) Table 1, all 30 patients, for the comparison columns.
+paper:
+  pid:
+    median_risk: 8.86
+    mean_pct_eu: 71.68
+    mean_pct_hypo: 1.98
+    mean_pct_hyper: 24.71
+    failure_rate: 0.12
+  rl_scratch:
+    median_risk: 6.50
+    mean_pct_eu: 72.68
+    mean_pct_hypo: 0.73
+    mean_pct_hyper: 26.17
+    failure_rate: 0.07
+  bb:
+    median_risk: 8.34
+    mean_pct_eu: 71.09
+    mean_pct_hypo: 2.60
+    mean_pct_hyper: 23.85
+    failure_rate: 0.26
+  pid_ma:
+    median_risk: 8.31
+    mean_pct_eu: 76.54
+    mean_pct_hypo: 3.23
+    mean_pct_hyper: 18.74
+    failure_rate: 0.00
+  rl_ma:
+    median_risk: 4.24
+    mean_pct_eu: 77.12
+    mean_pct_hypo: 0.00
+    mean_pct_hyper: 22.36
+    failure_rate: 0.00
+
+# The comparisons listed in project.md section 8.
+comparisons:
+  - name: rl_ma_vs_bb
+    treatment: rl_ma
+    reference: bb
+    metrics:
+      - mean_risk
+      - pct_hypo
+  - name: rl_ma_vs_pid_ma
+    treatment: rl_ma
+    reference: pid_ma
+    metrics:
+      - mean_risk
+  - name: rl_scratch_vs_pid
+    treatment: rl_scratch
+    reference: pid
+    metrics:
+      - mean_risk
+  - name: final_vs_released_selection
+    treatment: rl_scratch_final
+    reference: rl_scratch
+    metrics: []
