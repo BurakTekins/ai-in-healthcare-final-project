@@ -1,0 +1,28 @@
+# T13 figure panels. Methods and patients reuse the T12 table configuration.
+# Figures 2 and 3 split the methods by whether they need meal announcements.
+risk_panels:
+  fig2:
+    title: Risk over 10 days without meal announcements (paper Figure 2)
+    methods: [pid, rl_scratch, rl_trans]
+  fig3:
+    title: Risk over 10 days with meal announcements (paper Figure 3)
+    methods: [bb, pid_ma, rl_ma]
+
+# Figure 5a: one patient's training run. Adult#001 is our closest analogue to
+# the paper's adult#009 panel and shows the same validation instability.
+training_curve:
+  patient: adult#001
+  run: gpu_20261222T053200962268Z
+
+# Figure 5b: checkpoint selection rules, weakest selection first.
+selection_rules:
+  final: Final epoch
+  minimum_risk: Minimum validation risk
+  strict: Minimum risk, 30 mg/dL floor
+  released: Released selector (D006)
+
+# Figure 6: share of test rollouts below each patient's median PID risk.
+transfer_progress:
+  methods:
+    rl_trans: RL-Trans
+    rl_scratch: RL-Scratch

@@ -279,6 +279,7 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 ## T13: Figures and comparison with the paper (Core)
 
 - **Owner:** Shervin
+- **Branch:** `task/t13-figures-comparison`
 - **Goal:** Reproduce the key figures and write the agreement/disagreement analysis.
 - **Depends on:** T12 (tables), T08/T09 (training logs), T11.
 - **What to do:**

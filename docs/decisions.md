@@ -918,3 +918,46 @@ and the T12 table row exactly. This satisfies the TASKS.md hand-check
 criterion for T12. The 200 BB rollouts of child#002 and child#003 were also
 recomputed from a separate local simulation and matched the published T10
 rows to within 1.1e-14.
+
+## T13 figures and replication verdict — 2026-12-23
+
+Implementation record for T13. No formula, threshold, metric or protocol
+changed. Every figure reads the committed result tables; none re-runs a
+simulation.
+
+**Figures 2 and 3.** One point per test rollout and a median bar per method
+and patient, split by whether a method needs meal announcements. Risk uses a
+logarithmic axis because adolescent#002 under RL-Scratch and child#002 under
+RL-MA are two orders of magnitude above the rest, and a linear axis hides
+every other patient. Points are spread horizontally by a seeded uniform
+offset so overlapping rollouts remain visible; the spread is cosmetic and
+reproducible, and medians are drawn at the true position.
+
+**Figure 5a.** Adult#001, run `gpu_20261222T053200962268Z`. The paper plots
+adult#009, which is outside the D010 cohort. Adult#001 is the T08 timing
+patient and shows the same validation instability. Average reward is the
+negated mean Magni risk from T08's unpenalized training and validation
+metrics, so both curves share one scale. The axis is symmetric-logarithmic
+because validation reward spans -10 to -1,700.
+
+**Figure 5b.** The four selection rules pooled over the six targets, from
+the T09 table. All three validation rules chose the same epoch for every
+target, so three of the four bars are one arm.
+
+**Figure 6.** The share of test rollouts strictly below each patient's
+median PID risk, by fine-tuning epoch, with the validation-selected
+checkpoints drawn as reference lines rather than as points on the epoch
+axis, because a selected checkpoint is not a fixed epoch.
+
+**Verdict.** [comparison.md](comparison.md) records a partial replication
+under project.md section 8: criterion 1 cannot be evaluated while the
+30-patient baseline protocols are unrun, and no part of criterion 2 holds in
+full. The RL-MA advantage over BB reproduced with p = 1.6e-14; the
+RL-Scratch advantage over PID did not reproduce pooled, though RL-Scratch
+has the lower median on four of six patients; the checkpoint-selection
+safety effect reversed on a one-rollout difference. The appendix A.5
+adolescent#002 degeneracy reproduced closely, at 96.26% hyperglycemic time
+against the paper's 97%, falling to 43.5% under transfer against its 39.2%.
+No threshold or metric was adjusted to reach this verdict, and the unrun
+30-patient protocols are reported as unrun rather than approximated from the
+six-patient cohort.

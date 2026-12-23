@@ -620,3 +620,23 @@ to build a partial table while some arms are still being evaluated; omitted
 arms are printed and recorded. Risk uses Mood's median test and failure
 rates the binomial test, as described in the T12 entry of
 [decisions.md](docs/decisions.md).
+
+## T13 figures and comparison with the paper
+
+`scripts/make_figures.py` redraws every T13 figure from the saved results.
+Panels, the Figure 5a patient and the rule labels are configured in
+`config/figures.yaml`; methods, labels and the patient cohort come from the
+T12 `config/tables.yaml`.
+
+```sh
+uv run --locked --env-file .env python -m scripts.make_figures
+```
+
+This writes `figures/fig2_risk_no_ma.png`, `fig3_risk_ma.png`,
+`fig5a_training_curve.png`, `fig5b_selection_failures.png` and
+`fig6_transfer_progress.png`. Existing figures are preserved, so pass
+`--output-dir` to render beside them. Figure 1 is produced separately by
+`scripts/plot_risk.py`.
+
+The claim-by-claim replication analysis, the section 8 verdict and the full
+list of deviations are in [comparison.md](docs/comparison.md).
