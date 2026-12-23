@@ -1,0 +1,150 @@
+# T12 table inputs, published comparison values and significance tests.
+# Patient cohorts for the two Table 1 versions.
+cohorts:
+  core:
+    - child#002
+    - child#003
+    - adolescent#002
+    - adolescent#003
+    - adult#002
+    - adult#003
+  all: null
+
+# Patients every arm must cover, and the methods reported for each cohort.
+cohort_patients:
+  core: 6
+  all: 30
+cohort_methods:
+  core: [bb, pid, pid_ma, rl_scratch, rl_scratch_final, rl_trans, rl_ma]
+  all: [bb, pid, pid_ma]
+
+# Per-rollout inputs. "table" reads a tidy audited rollout table; "t06" reads
+# the summary.csv files written by the evaluation harness.
+sources:
+  - method: bb
+    kind: table
+    path: results/rl_ma/matched_rollouts.csv
+    select:
+      method: bb
+  - method: pid
+    kind: table
+    path: results/rl_scratch/t09_pid_rollouts.csv
+  - method: pid_ma
+    kind: table
+    path: results/rl_ma/matched_rollouts.csv
+    select:
+      method: pid_ma
+  - method: rl_scratch
+    kind: table
+    path: results/rl_scratch/t09_rollouts.csv
+    select:
+      role: target
+    select_contains:
+      rules: released
+  - method: rl_scratch_final
+    kind: table
+    path: results/rl_scratch/t09_rollouts.csv
+    select:
+      role: target
+    select_contains:
+      rules: final
+  - method: rl_trans
+    kind: table
+    path: results/t11_matched_rollouts.csv
+    select:
+      method: rl_trans
+      selected: true
+  - method: rl_ma
+    kind: table
+    path: results/rl_ma/matched_rollouts.csv
+    select:
+      method: rl_ma
+
+# Method rows in report order, with the labels used in the tables.
+methods:
+  bb: BB
+  pid: PID
+  pid_ma: PID-MA
+  rl_scratch: RL-Scratch
+  rl_scratch_final: RL-Scratch (final epoch)
+  rl_trans: RL-Trans
+  rl_ma: RL-MA
+
+# Fox et al. (2020) Table 1, all 30 patients, for the comparison columns.
+# The published percentages are medians across rollouts.
+paper:
+  pid:
+    median_risk: 8.86
+    median_pct_eu: 71.68
+    median_pct_hypo: 1.98
+    median_pct_hyper: 24.71
+    failure_rate: 0.12
+  rl_scratch:
+    median_risk: 6.50
+    median_pct_eu: 72.68
+    median_pct_hypo: 0.73
+    median_pct_hyper: 26.17
+    failure_rate: 0.07
+  rl_trans:
+    median_risk: 6.83
+    median_pct_eu: 71.91
+    median_pct_hypo: 1.04
+    median_pct_hyper: 26.60
+    failure_rate: 0.22
+  bb:
+    median_risk: 8.34
+    median_pct_eu: 71.09
+    median_pct_hypo: 2.60
+    median_pct_hyper: 23.85
+    failure_rate: 0.26
+  pid_ma:
+    median_risk: 8.31
+    median_pct_eu: 76.54
+    median_pct_hypo: 3.23
+    median_pct_hyper: 18.74
+    failure_rate: 0.00
+  rl_ma:
+    median_risk: 4.24
+    median_pct_eu: 77.12
+    median_pct_hypo: 0.00
+    median_pct_hyper: 22.36
+    failure_rate: 0.00
+
+# The comparisons listed in project.md section 8.
+comparisons:
+  - name: rl_ma_vs_bb
+    treatment: rl_ma
+    reference: bb
+    metrics:
+      - mean_risk
+      - pct_eu
+      - pct_hypo
+      - pct_hyper
+  - name: rl_ma_vs_pid_ma
+    treatment: rl_ma
+    reference: pid_ma
+    metrics:
+      - mean_risk
+      - pct_eu
+      - pct_hypo
+      - pct_hyper
+  - name: rl_scratch_vs_pid
+    treatment: rl_scratch
+    reference: pid
+    metrics:
+      - mean_risk
+      - pct_eu
+      - pct_hypo
+      - pct_hyper
+  - name: rl_trans_vs_rl_scratch
+    treatment: rl_trans
+    reference: rl_scratch
+    metrics:
+      - mean_risk
+      - pct_eu
+      - pct_hypo
+      - pct_hyper
+  - name: final_vs_released_selection
+    treatment: rl_scratch_final
+    reference: rl_scratch
+    metrics: []

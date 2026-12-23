@@ -602,3 +602,21 @@ Use the exported tables for downstream analysis. Regenerating them with
 the evaluation command requires the original checkpoints and raw traces.
 The command reuses existing evaluation directories and launches missing
 groups, so verify the input store before running it.
+
+## T12 statistics and results tables
+
+`src/tables.py` builds our Table 1 from the per-rollout results and runs the
+comparisons listed in project.md section 8. Inputs, cohorts, published values
+and comparisons live in `config/tables.yaml`.
+
+```sh
+uv run --locked --env-file .env python -m scripts.make_tables --cohort core
+```
+
+This writes `results/table1_ours.csv`, `results/table1_ours.md` and
+`results/stat_tests.csv`. Use `--cohort all` for the 30-patient baseline
+table, which stops until BB, PID and PID-MA cover all 30 patients, `--suffix` to keep a run beside an existing one and `--skip-missing`
+to build a partial table while some arms are still being evaluated; omitted
+arms are printed and recorded. Risk uses Mood's median test and failure
+rates the binomial test, as described in the T12 entry of
+[decisions.md](docs/decisions.md).

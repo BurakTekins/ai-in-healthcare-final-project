@@ -862,3 +862,59 @@ The notebook now sets the Agg plotting backend before running the
 isolated environment, matching the manual fix in the Colab session.
 A separate timing probe used CUDA inference. All reported test groups
 used the CPU protocol. No timing probe entered the analysis.
+
+## T12 table assembly and significance tests — 2026-12-23
+
+Implementation record for T12 under D011 and D012. No formula, threshold,
+metric definition or protocol changed. Aggregation reuses the approved T03
+`aggregate_metrics`, so medians, quartiles, mean percentages and failure
+rates follow D011 exactly.
+
+**Inputs.** `config/tables.yaml` names one source per arm. Where T06 retained
+a failed manifest because T03 rejected a trace with finite negative simulator
+glucose, the audited per-rollout tables from T09 and T10 are the input, since
+they retain every raw rollout and count D012 failures on raw minima under the
+handling already recorded for T08. Arms evaluated without that artifact may be
+read directly from the harness `summary.csv` files. A missing input file, a
+filter that matches nothing, or the same rollout appearing twice is an error;
+no arm is silently empty or partially summarized.
+
+**Mood's median test.** `scipy.stats.median_test` with its defaults
+(continuity correction, ties counted below the grand median), matching the
+T10 report so the two sets of p-values are comparable.
+
+**Failure rates.** The paper uses a binomial test. With two arms this is
+implemented as `binomtest(treatment_failures, pooled_failures, p)` where
+`p` is the treatment's share of pooled rollouts: under equal failure rates
+the failures split in that proportion. When neither arm fails, the test is
+undefined and the p-value is reported as empty rather than as zero or one.
+
+**Scope limits.** The tests pool rollouts across patients and ignore both
+within-patient dependence and the matched scenario design, exactly as noted
+for T10. The `core` cohort is the six D010 targets, which is the only cohort
+with every method. The 30-patient cohort covers baselines only and remains
+incomplete while the full T04 BB and T05 PID/PID-MA protocols are unrun;
+arms without results are listed as omitted instead of being imputed.
+The command stops when any arm covers fewer patients than its cohort, so a
+partial baseline run is never labelled as the 30-patient table.
+
+**RL-Trans.** The transfer arm reads the validation-selected rows of
+`results/t11_matched_rollouts.csv`. Intermediate fine-tuning points stay out
+of Table 1 and belong to Figure 6.
+
+**Percentages.** The mean percentages from T03 stay in the table. Table 1 of
+the paper gives its percentages with interquartile ranges. RL-MA hypoglycemia
+is 0.00 (0.0-0.9) and the rows do not sum to 100, so the published values are
+medians rather than means. The table therefore also reports our medians, and
+only these are subtracted from the paper's values. Mood's test covers risk
+and all three percentages for each method pair, as in the paper.
+
+**Hand-check evidence.** On 2026-12-23 the 100 BB rollouts of child#001,
+repeat 0, were recomputed from their raw trajectories with an independent
+implementation of the Magni formula and the band counts. Every per-rollout
+value agreed with the harness `summary.csv` to within 1.1e-14, and the
+median risk, mean percentages and failure rate matched both `aggregate.json`
+and the T12 table row exactly. This satisfies the TASKS.md hand-check
+criterion for T12. The 200 BB rollouts of child#002 and child#003 were also
+recomputed from a separate local simulation and matched the published T10
+rows to within 1.1e-14.
