@@ -1,0 +1,15 @@
+epochs: 50
+repeat: 0
+evaluation_epochs: [0, 5, 10, 25, 50]
+upstream: c9e2189d44566d195bacb2e2d3b6d3a9aed1faed
+t09_revision: 2304082f1d788c3d62d76745d306c603106e41e3
+sources:
+  child#001:
+    epoch: 66
+    sha256: 69c2d13deb56e249296e4b2e6cc86ea8547e569ff78e075db9f2274a74f94e1e
+  adolescent#001:
+    epoch: 68
+    sha256: ae3679f32b8947d9422e33fbf549d819a78fa0f2ca555eb8686a5b516d8f2c13
+  adult#001:
+    epoch: 94
+    sha256: 257ffb025c405dbe57f8eddd28dd711c0bcf93d5f85290a0f68c61df03ed82b6

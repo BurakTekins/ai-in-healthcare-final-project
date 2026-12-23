@@ -1,0 +1,224 @@
+{
+  "original_metadata": {
+    "hardware": {
+      "device": "cuda",
+      "gpu": "Tesla T4",
+      "cuda": "12.4",
+      "cudnn": 90100,
+      "workspace": ":4096:8",
+      "driver": "580.82.07"
+    },
+    "patient": "child#003",
+    "repeat": 0,
+    "method": "rl_trans",
+    "revision": "de062f7140fbeb025e54338b858b34cd935d8ae0",
+    "upstream": "c9e2189d44566d195bacb2e2d3b6d3a9aed1faed",
+    "python": "3.12.3",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "numpy": "1.26.4",
+    "torch": "2.5.1+cu124",
+    "config": {
+      "training": {
+        "epochs": 300,
+        "training_steps": 5760,
+        "validation_steps": 2880,
+        "cpu_threads": 4,
+        "strict_lower": 30,
+        "strict_upper": 1000,
+        "fallback_fraction": 0.9
+      },
+      "agent": {
+        "network": {
+          "hidden_size": 128,
+          "num_layers": 2,
+          "dilation": false
+        },
+        "optimizer": {
+          "loss_function": "huber",
+          "learning_rate": 0.0003,
+          "weight_decay": 0,
+          "gradient_max_value": null
+        },
+        "training": {
+          "batch_size": 256,
+          "discount": 0.99,
+          "reward_scale": 1,
+          "soft_target_tau": 0.005,
+          "automatic_entropy_tuning": true
+        },
+        "replay_buffer_size": 1000000
+      },
+      "env": {
+        "history_hours": 4,
+        "sample_minutes": 5,
+        "lower_bg_limit": 10,
+        "upper_bg_limit": 1000,
+        "meal_duration_minutes": 5,
+        "basal_scaling": 43.2,
+        "training_penalty": 100000,
+        "transfer_reward_bias": 100,
+        "sanity_check": {
+          "patient": "adult#001",
+          "seed": 2000000,
+          "days": 1
+        }
+      },
+      "seeds": {
+        "ranges": {
+          "training": {
+            "start": 0,
+            "end": 999999
+          },
+          "validation": {
+            "start": 1000000,
+            "end": 1999999
+          },
+          "test": {
+            "start": 2000000,
+            "end": 2999999
+          }
+        },
+        "offsets": {
+          "validation": 1000000,
+          "test": 2000000
+        },
+        "allocation": {
+          "patient_groups": [
+            "child",
+            "adolescent",
+            "adult"
+          ],
+          "patients_per_group": 10,
+          "repeats": 3,
+          "block_size": 11111
+        }
+      },
+      "metrics": {
+        "euglycemic_low": 70,
+        "euglycemic_high": 180,
+        "failure_limit": 5,
+        "risk_figure": {
+          "min_glucose": 10,
+          "max_glucose": 600,
+          "points": 5901
+        }
+      },
+      "t11": {
+        "epochs": 50,
+        "repeat": 0,
+        "evaluation_epochs": [
+          0,
+          5,
+          10,
+          25,
+          50
+        ],
+        "upstream": "c9e2189d44566d195bacb2e2d3b6d3a9aed1faed",
+        "t09_revision": "2304082f1d788c3d62d76745d306c603106e41e3",
+        "sources": {
+          "child#001": {
+            "epoch": 66,
+            "sha256": "69c2d13deb56e249296e4b2e6cc86ea8547e569ff78e075db9f2274a74f94e1e"
+          },
+          "adolescent#001": {
+            "epoch": 68,
+            "sha256": "ae3679f32b8947d9422e33fbf549d819a78fa0f2ca555eb8686a5b516d8f2c13"
+          },
+          "adult#001": {
+            "epoch": 94,
+            "sha256": "257ffb025c405dbe57f8eddd28dd711c0bcf93d5f85290a0f68c61df03ed82b6"
+          }
+        }
+      },
+      "patients": {
+        "child": {
+          "transfer_source": "child#001",
+          "targets": [
+            "child#002",
+            "child#003"
+          ]
+        },
+        "adolescent": {
+          "transfer_source": "adolescent#001",
+          "targets": [
+            "adolescent#002",
+            "adolescent#003"
+          ]
+        },
+        "adult": {
+          "transfer_source": "adult#001",
+          "targets": [
+            "adult#002",
+            "adult#003"
+          ]
+        }
+      }
+    },
+    "schedule": {
+      "epochs": 50,
+      "training_steps": 5760,
+      "validation_steps": 2880
+    },
+    "training": {
+      "start": 66666,
+      "end": 77776
+    },
+    "validation": {
+      "start": 1066666,
+      "end": 1077776
+    },
+    "sha256": {
+      "scripts/train.py": "edb248f0c1da1d7db9b9b2200207b8eccef66890fe55580dc1c21667f89164e2",
+      "src/__init__.py": "aae1e0a962bcb6c6cd787c7db86af93f06f9bbdb61c30e64907278ef07216948",
+      "src/agents/__init__.py": "d0172ab7c5b0ae3135b011c3cda1210145cb82ea2a659e0f5322480bafe3f671",
+      "src/agents/replay_buffer.py": "5a87627d187ef61481f5484cf0d0fed8625f878d82bdca960c8d6012d4d3138b",
+      "src/agents/sac_gru.py": "f0293ad298d7247dd8ae9ad71bea2a9114f1628a5c8e4424bb92410e84b53778",
+      "src/checkpoints.py": "8c57a54b9fe4fcbd56c41ff0cf9dcab9cba783ea3c74bc91857e451fffd72e9d",
+      "src/controllers/__init__.py": "6a7660977452fcb0756ec90f39e3aa4d2b7dd6e5d92074250b23a838cad79f79",
+      "src/controllers/basal_bolus.py": "1dea0a8ff1a4427ea0c1ac218a301645b0f38eb79811707fb8691b0e3ae52896",
+      "src/controllers/base.py": "88062cf363bfb8af4e16f2548af6620790e573716fe5f740333133177d6fa00a",
+      "src/controllers/pid.py": "4c9f5bf80b7d415a85a5e447458bf2c2845146d20a2f5f1b7b98ee7cd9683866",
+      "src/env.py": "97f3ebbc48cde6994470d84f736e226ac4785f4b400128a283ba20a99944d5ed",
+      "src/evaluation.py": "ef64b17324980ef9b51981bcfc6f291eb5171ff525f01a28be5ee1b700934356",
+      "src/meals.py": "e1f37e95bc3d351da24ee6abe05f7b66651f44c212471adc3da8b6e9fba63445",
+      "src/metrics.py": "0f66752c509decb2a7b6ac54827b2a14ce8a439b7e7b48b59346a9baa9fffe35",
+      "src/pid_tuning.py": "4a90abaf65530b41617963f292849edffd754efd60679c62ff5fc4a6b2aa68d5",
+      "src/seeds.py": "933eda664226828928dee9526a82bd4dac6e436d0f2f4b554d7fd1911afbba32",
+      "src/t11.py": "151a6597b6f7de922d2ebc0f3ea6204ad5fc26a3269fadd85fc9d784ce9b77f6",
+      "src/training.py": "3862f3e202014f654d1488cacc809e4e654a02b44aeaa43429276573b354a9af",
+      "uv.lock": "9cee2b2c64545f261349ce34cecea5512d995874f5d7d9818d74263199da9f9d",
+      "scripts/t11_train.py": "46209b6a9081545a3f0a293784bfbbe4457bd8db42ea9c68bb3c9b62690451ef",
+      "scripts/export_policy.py": "cf0282fe9313261f1648e4430c44c6957867716c7b0058cbee506a13977b7204"
+    },
+    "source": "child#001",
+    "source_sha256": "69c2d13deb56e249296e4b2e6cc86ea8547e569ff78e075db9f2274a74f94e1e"
+  },
+  "original_epochs": 21,
+  "first_local_epoch": 22,
+  "archive_sha256": "3ab8456bc0e622c1e1d9875c4dd135db30b4ede4584456643ab2b158f519a604",
+  "importer_sha256": "30fc8390cf8a5aeaa6dab5f297c395d24ef2d4ab561f84380d0d9b0cc6c67cdf",
+  "original_files": {
+    "itr_5.pt": "da9567b0b934aa854a29201b82ea166bd61af30f474375f59363d5b1a4c4c264",
+    "itr_1.pt": "3ad0432b1e0f48440e766639b9b22168253ad999df3f24eff59241384012d589",
+    "itr_9.pt": "ef725bfc1aa4dc1d0b971e2bcf4b7fa74ba3ea1130d2ccc2bee325066f32161f",
+    "epoch_0.pt": "01561b5fa988161f82b2fe60090ed8cab7da55143c218e29bd641dbaecc02df3",
+    "itr_4.pt": "afeb8d431a6f50ae9894de3ebd44f308247df226d573e3dfc79512300b71a2bf",
+    "itr_0.pt": "315fdaa8057305dfaabf9690ed66afdfa7c98d04ee23fd5830d6f73efed9cd68",
+    "itr_10.pt": "20af42dbf8ea079a1e9af97ad2e3aad2a5883335f15eb259bc6aa3893d963600",
+    "itr_16.pt": "982cc78235f60b18d46a6bb153c31b839065e88d596299a951f2d66c57bcf9fa",
+    "itr_7.pt": "0ebfd9647458cd85dee67eaa3191805fd40ce1a1f2ce109c073126cd5bf1dd80",
+    "itr_17.pt": "38f927456ef593752cad625d758bc8b27691a3b479609d15d8744b5adb3c7919",
+    "itr_13.pt": "c033bdccaf9f534030ea3fac51a5bc33939be096621b041e39f5d92b0f754867",
+    "itr_20.pt": "f09e2ba67d549e602050a212b2ea2f4058817fc91696caf6efd6135d9f9610fb",
+    "itr_3.pt": "b137f4eee47ba57a6a7b3f3a1af0875529554a1f034c4a0fe7491dbc92222b63",
+    "itr_19.pt": "73d4757d58848f6a8913c270978e9cb8c2c85c0909e0183a1eb6c9f1b97715f8",
+    "itr_15.pt": "ad36da87c64e64bf5cc8f48b5da65ef8d3ac83ab12be134d2c286c29789b3724",
+    "itr_6.pt": "cdd7ca3128ef387a856bd3fcbd3cb986fcc242544d50ca1c81250ef29fa8f7ee",
+    "itr_18.pt": "592ccb288a4b8e45b983ccc71e6f29e61f6edcf3089f3c6db6fc84684c407c86",
+    "itr_11.pt": "7c7d3b1280a0d182e075ef0be86d71838582cfe1260addde129f3e3077fb3c11",
+    "itr_2.pt": "2a94e6835b11f7cbb0555d4a9e1d98faa9e830402af38cd4250259f7c9443151",
+    "itr_14.pt": "f1a85ce41f49f3aa62354a0f8ccec91c8261a2dc5aece6704f091289eafa052e",
+    "itr_8.pt": "0696be9b6e815c42ad63680f3c8a9c6a30bf2cd6ca545a1094e6b4bc52776b0c",
+    "itr_12.pt": "98a305b9cf964c5271905db594318739f697f86d4a82210cee6fc4acfb91c582"
+  }
+}

@@ -789,3 +789,76 @@ during epoch 80. The continuation restored 79 complete epochs and
 finished epochs 80–100 using the recorded T10 extension. The released
 selection for that patient was epoch 55. The original failed run
 and the continuation belong to the same repeat.
+
+## T11 transfer learning
+
+Implementation notes for D006, D008, D009, D010 and D012. Use the
+T09 release selections at epochs 66 (child), 68 (adolescent) and 94
+(adult). These are from the 100-epoch repeat-0 runs. The T09 export
+revision and checksums are in `config/t11.yaml`. Each #001 source
+initializes only its own #002 and #003 targets. No test data enters
+training or selection.
+
+Match the pinned `bgp/rl/rlkit_platform.py` warm start. Load policy,
+Q and V weights. Pinned SAC constructs its target by copying V after
+loading. Recreate that copy instead of restoring the source target
+network. The exports omit replay. Target replay, optimizers, entropy
+parameter and counters start fresh. Epoch zero is the source policy
+before any target updates. It is excluded from D006 selection.
+
+Follow the project transfer reward for all 50 epochs. Keep resets,
+omit the training terminal penalty and add 100 to each training reward.
+The upstream launcher retains default reward settings, so the T11
+adapter explicitly applies D012. Validation and testing use unbiased
+negative Magni risk. Keep 5,760 and 2,880 training and validation
+steps per epoch. Use T08 seed guards with no supplemental allocation.
+A capacity error stops the run and preserves earlier checkpoints.
+
+Evaluate transfer at 0, 5, 10, 25 and 50 epochs plus the validation
+selection. Reuse an identical point once. Compare scratch at 5, 10,
+25 and 50 using T09 checkpoints. Scratch has no archived epoch-zero
+policy. Keep the separately selected T09 result as the reference.
+Use 100 matched ten-day T06 rollouts per target and point. Preserve
+failed T06 status and count full finite undershoots via the T08 D011
+path. For Figure 6 count strict wins against each patient's median PID
+risk over its paired test set. Report pooled risk and failure rate.
+The team has not fixed the tolerance for risk closeness. Do not infer
+a pass threshold from the example in TASKS.md.
+
+## T11 Colab interruption and local continuation — 2026-12-23
+
+The Colab quota interrupted the T4 batch after child#002 completed 50
+epochs and child#003 completed 21. The task owner approved continuing
+the remaining 229 epochs on the local RTX 4070 Laptop GPU. The imported
+ZIP SHA256 is 3ab8456bc0e622c1e1d9875c4dd135db30b4ede4584456643ab2b158f519a604.
+Preserve the original archive and the complete child#002 run.
+
+For child#003, retain the first 21 epochs as the T4 prefix. The local
+resume copies carry the destination runtime metadata. The original
+metadata, parent file hashes and epoch boundary are in migration.json.
+The importer checks the source, training revision, configuration,
+software and seeds, allowing only the recorded GPU, driver, Linux
+platform and Python 3.12 patch change. Verify all saved training state
+against the original before restoring. The first local epoch is 22.
+The new GPU may produce a different numerical trajectory after the
+boundary. Count the continuation as one repeat and retain all validation
+outcomes. The four remaining targets start from their T09 source models.
+No patient restarts from epoch zero after partial training.
+
+## T11 evaluation audit — 2026-12-23
+
+The CPU evaluation used eight workers and 59 distinct groups. T06 kept
+its failed manifests, including ten groups whose partial summary only
+contained a header. Concatenating those empty frames with recovered
+rows changed the rollout ID dtype and stopped the first report build.
+All 5,900 test pairs matched the T09 PID reference by patient, repeat,
+rollout ID, scenario seed and sensor seed. For empty summaries use the
+recovered numeric rows directly. Keep strict pairing and duplicate checks.
+Rebuilding from the saved files required no additional simulations.
+The published manifests use relative checkpoint paths. Local backups
+preserve the originals and all 59 checkpoint digests were verified.
+
+The notebook now sets the Agg plotting backend before running the
+isolated environment, matching the manual fix in the Colab session.
+A separate timing probe used CUDA inference. All reported test groups
+used the CPU protocol. No timing probe entered the analysis.

@@ -238,3 +238,6 @@ __marimo__/
 
 # T10 event logs stay local alongside the T08 logs.
 /results/t10/*/attempts.jsonl
+
+# T11 local event and replay logs
+/results/t11/*/attempts.jsonl
