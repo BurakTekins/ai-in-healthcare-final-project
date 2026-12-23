@@ -1,0 +1,10 @@
+{
+  "first_seed": 4000000,
+  "stride": 600000,
+  "previous_reservation_end": 3120982,
+  "poll_seconds": 3,
+  "order": [
+    "child#002", "adolescent#002", "adult#002",
+    "child#003", "adolescent#003", "adult#003"
+  ]
+}

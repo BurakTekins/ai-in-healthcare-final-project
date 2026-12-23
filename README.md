@@ -416,3 +416,105 @@ The [gains table](results/pid_gains.csv) references each validation
 manifest. The [matched results](results/rl_scratch/t09_vs_pid.csv)
 summarize the same 600 patient-scenario pairs for both methods. The
 full 30-patient T05 experiment and PID-MA remain separate.
+
+## T10 RL-MA
+
+T10 uses [T04 meal boluses](docs/t04_basal_bolus.md), T08 online
+training and checkpoint recovery, and T06 evaluation. The
+[decision record](docs/decisions.md#t10-rl-ma-training-and-evaluation--2026-12-22)
+describes timing, scaling and the reduced 100-epoch budget.
+
+Use the T08 CUDA environment for training. With authorization for the
+six runs, start one queue from the repository root. The queue waits for
+the T09 training log to show all nine patients completed successfully
+on the matching repeat and epoch budget. It stops on failure and refuses
+to overwrite an existing T10 batch log.
+
+```sh
+export UV_PROJECT_ENVIRONMENT=.tools/t08-gpu
+export CUBLAS_WORKSPACE_CONFIG=:4096:8
+export OMP_NUM_THREADS=4
+uv run --no-sync --env-file .env python -m scripts.t10_queue --wait-for results/rl_scratch/training_runs.csv
+```
+
+Read patient and run IDs in `results/t10/training_runs.csv`. Each run
+writes metadata and events to `results/t10/RUN_ID/`, then publishes
+`metrics.csv` and `selection.json` at completion. The corresponding
+`checkpoints/t10/RUN_ID/` holds replay checkpoints and the selected
+D006 policy in `selected.pt`. Keep the code and environment unchanged
+during training. To recover one interrupted patient, use the same GPU
+environment and replace RUN_ID with its recorded ID.
+
+```sh
+uv run --no-sync --env-file .env python -m scripts.t10_queue --resume RUN_ID
+```
+
+For an authorized full evaluation, return to the locked CPU environment.
+Each run uses 100 ten-day test rollouts and writes to
+`results/rl_ma/PATIENT/seed0/`. Compare with BB and PID-MA on matching
+patients and test seeds. Keep failed runs and report them separately.
+
+```sh
+unset UV_PROJECT_ENVIRONMENT CUBLAS_WORKSPACE_CONFIG OMP_NUM_THREADS
+uv run --locked --env-file .env python -m scripts.t10_queue --evaluate RUN_ID
+```
+
+### T10 seed recovery for the active repeat-0 batch
+
+The December 22 batch runs all #002 targets before #003, in age-group
+order within each set. Its launching shell records the original process
+exit code in `runs/t10/queue_after_t09.exit` after the process exits.
+The separate `t10_seed_recovery` tmux session watches this marker.
+The watcher is specific to that batch and requires the same T08 GPU
+environment and unchanged code. Never run a second training queue on
+these directories. Monitor `runs/t10/recovery.log` and
+`results/t10/training_runs.csv`.
+
+The watcher uses `python -m scripts.t10_recovery --watch` under the
+same uv GPU command as training. It holds an exclusive process lock
+and polls every three seconds. A successful original batch needs no
+recovery. Only a matching D009 training exhaustion event, failed CSV
+record and original exit code 1 permit handoff. Other errors need
+inspection. A read-only restore check is available with
+`python -m scripts.t10_recovery --check RUN_ID`.
+
+The [allocation record](docs/decisions.md#d009-t10-training-exhaustion-recovery--2026-12-22)
+describes the new streams. The watcher writes a separate run ending in
+`_continued`, preserves original checkpoints and starts untouched patients
+in their normal blocks. Use the completed continuation for evaluation.
+The ordinary T10 resume command expects an original seed block and
+must not be used on supplemental runs.
+
+### T10 matched evaluation
+
+See the [six-target results](results/rl_ma/README.md) and
+[protocol notes](docs/decisions.md#t10-matched-evaluation-and-pid-ma-subset--2026-12-23).
+Use the locked CPU environment. The training checkpoints are local.
+For an authorized fresh experiment use a separate output checkout and
+keep all existing attempts. The following commands reproduce the six-target
+cohort comparison from the completed T10 runs.
+
+```sh
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+uv run --locked --env-file .env python -m scripts.t10_pid_ma --run --workers 12
+for patient in child#002 child#003 adolescent#002 adolescent#003 adult#002 adult#003
+do
+    uv run --locked --env-file .env python -m scripts.evaluate --method bb --patient "$patient" --workers 8
+    uv run --locked --env-file .env python -m scripts.evaluate --method pid_ma --patient "$patient" --workers 8 --gains-file results/pid_ma_gains.csv
+done
+```
+
+For each completed run in `results/t10/training_runs.csv` use its
+RUN_ID in the T10 evaluation command above. The recorded CPU run used
+eight workers per patient through `src.t10.evaluate_selected`. Inspect
+failed manifests before reporting. The audit retains all complete
+finite traces with documented D011 undershoots. Incomplete or unrelated
+failures block publication.
+
+```sh
+uv run --locked --env-file .env python -m scripts.t10_report
+```
+
+The report requires raw T06 CSVs, local trained policies and their
+original checkpoints. The published tables can be inspected without
+those local artifacts.

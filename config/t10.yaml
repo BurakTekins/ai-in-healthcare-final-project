@@ -1,0 +1,4 @@
+# Match the approved T09 budget and repeat on the six D010 targets.
+epochs: 100
+repeat: 0
+poll_seconds: 60
