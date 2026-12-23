@@ -615,7 +615,7 @@ uv run --locked --env-file .env python -m scripts.make_tables --cohort core
 
 This writes `results/table1_ours.csv`, `results/table1_ours.md` and
 `results/stat_tests.csv`. Use `--cohort all` for the 30-patient baseline
-table, `--suffix` to keep a run beside an existing one and `--skip-missing`
+table, which stops until BB, PID and PID-MA cover all 30 patients, `--suffix` to keep a run beside an existing one and `--skip-missing`
 to build a partial table while some arms are still being evaluated; omitted
 arms are printed and recorded. Risk uses Mood's median test and failure
 rates the binomial test, as described in the T12 entry of

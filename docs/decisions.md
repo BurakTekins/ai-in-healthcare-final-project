@@ -895,7 +895,19 @@ for T10. The `core` cohort is the six D010 targets, which is the only cohort
 with every method. The 30-patient cohort covers baselines only and remains
 incomplete while the full T04 BB and T05 PID/PID-MA protocols are unrun;
 arms without results are listed as omitted instead of being imputed.
-RL-Trans has no results, so its comparison is recorded as skipped.
+The command stops when any arm covers fewer patients than its cohort, so a
+partial baseline run is never labelled as the 30-patient table.
+
+**RL-Trans.** The transfer arm reads the validation-selected rows of
+`results/t11_matched_rollouts.csv`. Intermediate fine-tuning points stay out
+of Table 1 and belong to Figure 6.
+
+**Percentages.** The mean percentages from T03 stay in the table. Table 1 of
+the paper gives its percentages with interquartile ranges. RL-MA hypoglycemia
+is 0.00 (0.0-0.9) and the rows do not sum to 100, so the published values are
+medians rather than means. The table therefore also reports our medians, and
+only these are subtracted from the paper's values. Mood's test covers risk
+and all three percentages for each method pair, as in the paper.
 
 **Hand-check evidence.** On 2026-12-23 the 100 BB rollouts of child#001,
 repeat 0, were recomputed from their raw trajectories with an independent
@@ -903,4 +915,6 @@ implementation of the Magni formula and the band counts. Every per-rollout
 value agreed with the harness `summary.csv` to within 1.1e-14, and the
 median risk, mean percentages and failure rate matched both `aggregate.json`
 and the T12 table row exactly. This satisfies the TASKS.md hand-check
-criterion for T12.
+criterion for T12. The 200 BB rollouts of child#002 and child#003 were also
+recomputed from a separate local simulation and matched the published T10
+rows to within 1.1e-14.

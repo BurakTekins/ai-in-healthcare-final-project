@@ -5,6 +5,8 @@ from pathlib import Path
 
 from src.tables import (
     ROOT,
+    check_coverage,
+    cohort_sources,
     load_rollouts,
     run_comparisons,
     table1,
@@ -37,19 +39,21 @@ def main() -> None:
     args = parser.parse_args()
 
     patients = settings["cohorts"][args.cohort]
-    sources = settings["sources"]
+    configured = cohort_sources(settings, args.cohort)
+    sources = configured
     if args.skip_missing:
         sources = [
             source for source in sources
             if _source_present(source, args.root)
         ]
         omitted = [
-            source["method"] for source in settings["sources"]
+            source["method"] for source in configured
             if source not in sources
         ]
         if omitted:
             print(f"omitted arms without results: {', '.join(omitted)}")
     rollouts = load_rollouts(sources, root=args.root, patients=patients)
+    check_coverage(rollouts, settings["cohort_patients"][args.cohort])
     table = with_paper(
         table1(rollouts, methods=settings["methods"]), settings["paper"]
     )

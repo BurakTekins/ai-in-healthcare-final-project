@@ -15,10 +15,12 @@ from src.metrics import ROLLOUT_COLUMNS, aggregate_metrics
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "config/tables.yaml"
 KEY_COLUMNS = ("method", "patient", "repeat", "rollout_id")
-METRIC_COLUMNS = ("mean_risk", "pct_eu", "pct_hypo", "pct_hyper")
+PERCENT_COLUMNS = ("pct_eu", "pct_hypo", "pct_hyper")
+METRIC_COLUMNS = ("mean_risk", *PERCENT_COLUMNS)
 TABLE_COLUMNS = (
     "method", "label", "patients", "rollouts", "median_risk", "risk_q1",
-    "risk_q3", "mean_pct_eu", "mean_pct_hypo", "mean_pct_hyper", "min_bg",
+    "risk_q3", "mean_pct_eu", "mean_pct_hypo", "mean_pct_hyper",
+    "median_pct_eu", "median_pct_hypo", "median_pct_hyper", "min_bg",
     "failure_rate",
 )
 
@@ -27,6 +29,28 @@ def table_settings(path: Path = CONFIG_PATH) -> dict[str, Any]:
     """Load the committed T12 table configuration."""
     with Path(path).open(encoding="utf-8") as stream:
         return yaml.safe_load(stream)
+
+
+def cohort_sources(
+    settings: Mapping[str, Any], cohort: str
+) -> list[dict[str, Any]]:
+    """Return the sources of the methods reported for one cohort."""
+    methods = settings["cohort_methods"][cohort]
+    return [
+        source for source in settings["sources"]
+        if source["method"] in methods
+    ]
+
+
+def check_coverage(rollouts: pd.DataFrame, expected: int) -> None:
+    """Require every arm to cover the cohort's full patient count."""
+    counts = rollouts.groupby("method")["patient"].nunique()
+    short = [
+        f"{method} has {count} of {expected} patients"
+        for method, count in counts.items() if count != expected
+    ]
+    if short:
+        raise ValueError(f"Incomplete cohort: {'; '.join(short)}")
 
 
 def _read_table_source(source: Mapping[str, Any], root: Path) -> pd.DataFrame:
@@ -124,6 +148,8 @@ def table1(
         row = {"method": method, "label": labels.get(method, method),
                "patients": int(frame["patient"].nunique())}
         row.update(aggregate_metrics(frame[list(ROLLOUT_COLUMNS)]))
+        for metric in PERCENT_COLUMNS:
+            row[f"median_{metric}"] = float(frame[metric].median())
         rows.append(row)
     if not rows:
         raise ValueError("Table 1 requires at least one method with rollouts")
@@ -135,8 +161,8 @@ def with_paper(
 ) -> pd.DataFrame:
     """Add the published values and our signed difference from them."""
     compared = table.copy()
-    fields = ("median_risk", "mean_pct_eu", "mean_pct_hypo",
-              "mean_pct_hyper", "failure_rate")
+    fields = ("median_risk", "median_pct_eu", "median_pct_hypo",
+              "median_pct_hyper", "failure_rate")
     for field in fields:
         published = [
             paper.get(method, {}).get(field, np.nan)
