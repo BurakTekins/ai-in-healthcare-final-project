@@ -1,0 +1,180 @@
+{
+  "hardware": {
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "cuda": "12.4",
+    "cudnn": 90100,
+    "workspace": ":4096:8",
+    "driver": "620.85.02"
+  },
+  "patient": "adolescent#002",
+  "repeat": 0,
+  "method": "rl_ma",
+  "revision": "de062f7140fbeb025e54338b858b34cd935d8ae0",
+  "upstream": "c9e2189d44566d195bacb2e2d3b6d3a9aed1faed",
+  "python": "3.12.16",
+  "platform": "Linux-7.3.9-300.fc45.x86_64-x86_64-with-glibc2.44",
+  "numpy": "1.26.4",
+  "torch": "2.5.1+cu124",
+  "config": {
+    "training": {
+      "epochs": 300,
+      "training_steps": 5760,
+      "validation_steps": 2880,
+      "cpu_threads": 4,
+      "strict_lower": 30,
+      "strict_upper": 1000,
+      "fallback_fraction": 0.9
+    },
+    "agent": {
+      "network": {
+        "hidden_size": 128,
+        "num_layers": 2,
+        "dilation": false
+      },
+      "optimizer": {
+        "loss_function": "huber",
+        "learning_rate": 0.0003,
+        "weight_decay": 0,
+        "gradient_max_value": null
+      },
+      "training": {
+        "batch_size": 256,
+        "discount": 0.99,
+        "reward_scale": 1,
+        "soft_target_tau": 0.005,
+        "automatic_entropy_tuning": true
+      },
+      "replay_buffer_size": 1000000
+    },
+    "env": {
+      "history_hours": 4,
+      "sample_minutes": 5,
+      "lower_bg_limit": 10,
+      "upper_bg_limit": 1000,
+      "meal_duration_minutes": 5,
+      "basal_scaling": 43.2,
+      "training_penalty": 100000,
+      "transfer_reward_bias": 100,
+      "sanity_check": {
+        "patient": "adult#001",
+        "seed": 2000000,
+        "days": 1
+      }
+    },
+    "seeds": {
+      "ranges": {
+        "training": {
+          "start": 0,
+          "end": 999999
+        },
+        "validation": {
+          "start": 1000000,
+          "end": 1999999
+        },
+        "test": {
+          "start": 2000000,
+          "end": 2999999
+        }
+      },
+      "offsets": {
+        "validation": 1000000,
+        "test": 2000000
+      },
+      "allocation": {
+        "patient_groups": [
+          "child",
+          "adolescent",
+          "adult"
+        ],
+        "patients_per_group": 10,
+        "repeats": 3,
+        "block_size": 11111
+      }
+    },
+    "metrics": {
+      "euglycemic_low": 70,
+      "euglycemic_high": 180,
+      "failure_limit": 5,
+      "risk_figure": {
+        "min_glucose": 10,
+        "max_glucose": 600,
+        "points": 5901
+      }
+    },
+    "controllers": {
+      "basal_bolus": {
+        "target_glucose": 140,
+        "low_limit_glucose": 140,
+        "cooldown_minutes": 180
+      }
+    },
+    "t10": {
+      "epochs": 100,
+      "repeat": 0,
+      "poll_seconds": 60
+    },
+    "patients": {
+      "groups": {
+        "child": {
+          "transfer_source": "child#001",
+          "targets": [
+            "child#002",
+            "child#003"
+          ]
+        },
+        "adolescent": {
+          "transfer_source": "adolescent#001",
+          "targets": [
+            "adolescent#002",
+            "adolescent#003"
+          ]
+        },
+        "adult": {
+          "transfer_source": "adult#001",
+          "targets": [
+            "adult#002",
+            "adult#003"
+          ]
+        }
+      }
+    }
+  },
+  "schedule": {
+    "epochs": 100,
+    "training_steps": 5760,
+    "validation_steps": 2880
+  },
+  "training": {
+    "start": 366663,
+    "end": 377773
+  },
+  "validation": {
+    "start": 1366663,
+    "end": 1377773
+  },
+  "sha256": {
+    "scripts/train.py": "edb248f0c1da1d7db9b9b2200207b8eccef66890fe55580dc1c21667f89164e2",
+    "src/__init__.py": "aae1e0a962bcb6c6cd787c7db86af93f06f9bbdb61c30e64907278ef07216948",
+    "src/agents/__init__.py": "d0172ab7c5b0ae3135b011c3cda1210145cb82ea2a659e0f5322480bafe3f671",
+    "src/agents/replay_buffer.py": "5a87627d187ef61481f5484cf0d0fed8625f878d82bdca960c8d6012d4d3138b",
+    "src/agents/sac_gru.py": "f0293ad298d7247dd8ae9ad71bea2a9114f1628a5c8e4424bb92410e84b53778",
+    "src/checkpoints.py": "8c57a54b9fe4fcbd56c41ff0cf9dcab9cba783ea3c74bc91857e451fffd72e9d",
+    "src/controllers/__init__.py": "6a7660977452fcb0756ec90f39e3aa4d2b7dd6e5d92074250b23a838cad79f79",
+    "src/controllers/basal_bolus.py": "1dea0a8ff1a4427ea0c1ac218a301645b0f38eb79811707fb8691b0e3ae52896",
+    "src/controllers/base.py": "88062cf363bfb8af4e16f2548af6620790e573716fe5f740333133177d6fa00a",
+    "src/controllers/pid.py": "4c9f5bf80b7d415a85a5e447458bf2c2845146d20a2f5f1b7b98ee7cd9683866",
+    "src/controllers/rl_ma.py": "b7a0a2f4ea2c64100a36ca8990b72e45b49a189fad71632447cf23d5a3d5c288",
+    "src/env.py": "97f3ebbc48cde6994470d84f736e226ac4785f4b400128a283ba20a99944d5ed",
+    "src/evaluation.py": "ef64b17324980ef9b51981bcfc6f291eb5171ff525f01a28be5ee1b700934356",
+    "src/meals.py": "e1f37e95bc3d351da24ee6abe05f7b66651f44c212471adc3da8b6e9fba63445",
+    "src/metrics.py": "0f66752c509decb2a7b6ac54827b2a14ce8a439b7e7b48b59346a9baa9fffe35",
+    "src/pid_tuning.py": "4a90abaf65530b41617963f292849edffd754efd60679c62ff5fc4a6b2aa68d5",
+    "src/seeds.py": "933eda664226828928dee9526a82bd4dac6e436d0f2f4b554d7fd1911afbba32",
+    "src/t10.py": "333ab6523316cee139da2388491101ba4ef5eec5cb800364310102f2d037818d",
+    "src/training.py": "3862f3e202014f654d1488cacc809e4e654a02b44aeaa43429276573b354a9af",
+    "uv.lock": "9cee2b2c64545f261349ce34cecea5512d995874f5d7d9818d74263199da9f9d",
+    "scripts/t10_queue.py": "f6efdd51ee732e385e472dd826215ad9cc08edba2ec244ae0a3f60475009970d",
+    "scripts/export_policy.py": "cf0282fe9313261f1648e4430c44c6957867716c7b0058cbee506a13977b7204"
+  }
+}

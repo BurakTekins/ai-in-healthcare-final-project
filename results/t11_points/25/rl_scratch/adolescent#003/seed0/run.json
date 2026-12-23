@@ -1,0 +1,505 @@
+{
+  "announce_meals": false,
+  "checkpoint_input": {
+    "path": "checkpoints/t11_reference/adolescent#003/epoch_25.pt",
+    "sha256": "6365cf6017040cdb1ffda4cf2d2a05571e1cd72e0c7454d02224221f938fb381"
+  },
+  "code_revision": "de062f7140fbeb025e54338b858b34cd935d8ae0",
+  "controller_factory": null,
+  "days": 10,
+  "error": "RuntimeError: Evaluation failed for 45 rollouts",
+  "errors": [
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 2
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 1
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 5
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 8
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 12
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 15
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 16
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 17
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 18
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 26
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 27
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 33
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 35
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 37
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 40
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 43
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 42
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 47
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 48
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 52
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 57
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 60
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 59
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 62
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 63
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 65
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 66
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 68
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 71
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 70
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 74
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 77
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 78
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 79
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 80
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 81
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 82
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 83
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 85
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 87
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 91
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 92
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 94
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 95
+    },
+    {
+      "error": "ValueError: Glucose readings must be finite and nonnegative",
+      "rollout_id": 96
+    }
+  ],
+  "file_sha256": {
+    "config/agent.yaml": "fe714695c0ee2c7f28a7e400a3582e2c386cb4142f68581069b13004c45e98a7",
+    "config/controllers.yaml": "021243d0291c974417fdb68e8f34f2bde1b82e868407f2e4ab9ae04f1ae8aa47",
+    "config/env.yaml": "ca8b33f50ff7f3e5b488a25bad85a6103b1cd5f672981236d4448160bbc10ebc",
+    "config/evaluation.yaml": "18cbf001aa039b911698ed4a3e89ccbdb3e22db8c997c78888dcec485160a1f5",
+    "config/meals.yaml": "147ee8dafb66e91cf3115f9c3d87624c754fe2a9795560a9c07fd5bc3a48be91",
+    "config/metrics.yaml": "084227cb74f0ce0b19e29c68959bffd10fa4498fa540a1de817e49dead2ab343",
+    "config/pid.yaml": "9def7b59474ce65ddac56150e405eae2f0025f0bdceca61fc37c056722acd7f2",
+    "config/seeds.yaml": "5dee565e9fbb1b811d029d6592a70957fa469c1c97f13bd81d4d4719ccaa940d",
+    "scripts/evaluate.py": "25d1df6b6a11dd63a8901be4da818c1cd96a843167f4b628cc95bc7320f235ea",
+    "src/agents/sac_gru.py": "f0293ad298d7247dd8ae9ad71bea2a9114f1628a5c8e4424bb92410e84b53778",
+    "src/controllers/basal_bolus.py": "1dea0a8ff1a4427ea0c1ac218a301645b0f38eb79811707fb8691b0e3ae52896",
+    "src/controllers/pid.py": "4c9f5bf80b7d415a85a5e447458bf2c2845146d20a2f5f1b7b98ee7cd9683866",
+    "src/env.py": "97f3ebbc48cde6994470d84f736e226ac4785f4b400128a283ba20a99944d5ed",
+    "src/evaluation.py": "ef64b17324980ef9b51981bcfc6f291eb5171ff525f01a28be5ee1b700934356",
+    "src/meals.py": "e1f37e95bc3d351da24ee6abe05f7b66651f44c212471adc3da8b6e9fba63445",
+    "src/metrics.py": "0f66752c509decb2a7b6ac54827b2a14ce8a439b7e7b48b59346a9baa9fffe35",
+    "src/seeds.py": "933eda664226828928dee9526a82bd4dac6e436d0f2f4b554d7fd1911afbba32",
+    "uv.lock": "9cee2b2c64545f261349ce34cecea5512d995874f5d7d9818d74263199da9f9d"
+  },
+  "frozen_checkpoint": "rollouts/inputs/epoch_25.pt",
+  "gains_input": null,
+  "gains_run": null,
+  "method": "rl_scratch",
+  "packages": {
+    "Jinja2": "3.1.6",
+    "MarkupSafe": "3.0.4",
+    "PyYAML": "6.0.2",
+    "Pygments": "2.21.0",
+    "autocommand": "2.2.2",
+    "backports.tarfile": "1.2.0",
+    "cloudpickle": "3.1.3",
+    "contourpy": "1.3.3",
+    "cycler": "0.12.1",
+    "filelock": "4.6.2",
+    "fonttools": "4.69.1",
+    "fsspec": "2026.9.0",
+    "gtimer": "1.0.0b5",
+    "gym": "0.23.1",
+    "gym-notices": "0.1.0",
+    "importlib_metadata": "8.0.0",
+    "inflect": "7.3.1",
+    "iniconfig": "2.3.1",
+    "jaraco.collections": "5.1.0",
+    "jaraco.context": "5.3.0",
+    "jaraco.functools": "4.0.1",
+    "jaraco.text": "3.12.1",
+    "joblib": "1.4.2",
+    "kiwisolver": "1.5.1",
+    "matplotlib": "3.9.4",
+    "more-itertools": "10.3.0",
+    "mpmath": "1.3.0",
+    "networkx": "3.7",
+    "numpy": "1.26.4",
+    "packaging": "24.2",
+    "pandas": "2.2.3",
+    "pillow": "13.0.0",
+    "platformdirs": "4.2.2",
+    "pluggy": "1.7.0",
+    "pyparsing": "3.3.4",
+    "pytest": "8.4.2",
+    "python-dateutil": "2.9.0.post0",
+    "pytz": "2026.6",
+    "scipy": "1.13.1",
+    "setuptools": "75.8.0",
+    "six": "1.17.0",
+    "sympy": "1.13.1",
+    "tomli": "2.0.1",
+    "torch": "2.5.1+cpu",
+    "tqdm": "4.67.1",
+    "typeguard": "4.3.0",
+    "typing_extensions": "4.12.2",
+    "tzdata": "2026.6",
+    "wheel": "0.43.0",
+    "zipp": "3.19.2"
+  },
+  "patient": "adolescent#003",
+  "pid_gains": null,
+  "platform": "Linux-7.3.9-300.fc45.x86_64-x86_64-with-glibc2.44",
+  "python": "3.12.16",
+  "repeat": 0,
+  "rollouts": 100,
+  "sensor_seeds": [
+    2399997,
+    2399999,
+    2400001,
+    2400003,
+    2400005,
+    2400007,
+    2400009,
+    2400011,
+    2400013,
+    2400015,
+    2400017,
+    2400019,
+    2400021,
+    2400023,
+    2400025,
+    2400027,
+    2400029,
+    2400031,
+    2400033,
+    2400035,
+    2400037,
+    2400039,
+    2400041,
+    2400043,
+    2400045,
+    2400047,
+    2400049,
+    2400051,
+    2400053,
+    2400055,
+    2400057,
+    2400059,
+    2400061,
+    2400063,
+    2400065,
+    2400067,
+    2400069,
+    2400071,
+    2400073,
+    2400075,
+    2400077,
+    2400079,
+    2400081,
+    2400083,
+    2400085,
+    2400087,
+    2400089,
+    2400091,
+    2400093,
+    2400095,
+    2400097,
+    2400099,
+    2400101,
+    2400103,
+    2400105,
+    2400107,
+    2400109,
+    2400111,
+    2400113,
+    2400115,
+    2400117,
+    2400119,
+    2400121,
+    2400123,
+    2400125,
+    2400127,
+    2400129,
+    2400131,
+    2400133,
+    2400135,
+    2400137,
+    2400139,
+    2400141,
+    2400143,
+    2400145,
+    2400147,
+    2400149,
+    2400151,
+    2400153,
+    2400155,
+    2400157,
+    2400159,
+    2400161,
+    2400163,
+    2400165,
+    2400167,
+    2400169,
+    2400171,
+    2400173,
+    2400175,
+    2400177,
+    2400179,
+    2400181,
+    2400183,
+    2400185,
+    2400187,
+    2400189,
+    2400191,
+    2400193,
+    2400195
+  ],
+  "status": "failed",
+  "test_seeds": [
+    2399996,
+    2399998,
+    2400000,
+    2400002,
+    2400004,
+    2400006,
+    2400008,
+    2400010,
+    2400012,
+    2400014,
+    2400016,
+    2400018,
+    2400020,
+    2400022,
+    2400024,
+    2400026,
+    2400028,
+    2400030,
+    2400032,
+    2400034,
+    2400036,
+    2400038,
+    2400040,
+    2400042,
+    2400044,
+    2400046,
+    2400048,
+    2400050,
+    2400052,
+    2400054,
+    2400056,
+    2400058,
+    2400060,
+    2400062,
+    2400064,
+    2400066,
+    2400068,
+    2400070,
+    2400072,
+    2400074,
+    2400076,
+    2400078,
+    2400080,
+    2400082,
+    2400084,
+    2400086,
+    2400088,
+    2400090,
+    2400092,
+    2400094,
+    2400096,
+    2400098,
+    2400100,
+    2400102,
+    2400104,
+    2400106,
+    2400108,
+    2400110,
+    2400112,
+    2400114,
+    2400116,
+    2400118,
+    2400120,
+    2400122,
+    2400124,
+    2400126,
+    2400128,
+    2400130,
+    2400132,
+    2400134,
+    2400136,
+    2400138,
+    2400140,
+    2400142,
+    2400144,
+    2400146,
+    2400148,
+    2400150,
+    2400152,
+    2400154,
+    2400156,
+    2400158,
+    2400160,
+    2400162,
+    2400164,
+    2400166,
+    2400168,
+    2400170,
+    2400172,
+    2400174,
+    2400176,
+    2400178,
+    2400180,
+    2400182,
+    2400184,
+    2400186,
+    2400188,
+    2400190,
+    2400192,
+    2400194
+  ],
+  "torch_threads_per_worker": 1,
+  "upstream_revision": "c9e2189d44566d195bacb2e2d3b6d3a9aed1faed",
+  "wall_seconds": 133.93424424598925,
+  "workers": 8,
+  "working_tree_status": [
+    " M .gitignore",
+    " M README.md",
+    " M docs/decisions.md",
+    "?? config/t11.yaml",
+    "?? notebooks/",
+    "?? results/rl_trans/",
+    "?? results/t11/",
+    "?? results/t11_points/",
+    "?? scripts/t11_evaluate.py",
+    "?? scripts/t11_import.py",
+    "?? scripts/t11_package.py",
+    "?? scripts/t11_train.py",
+    "?? src/t11.py",
+    "?? tests/test_t11_comparison.py",
+    "?? tests/test_t11_import.py",
+    "?? tests/test_t11_package.py",
+    "?? tests/test_t11_snapshot.py",
+    "?? tests/test_t11_trace.py",
+    "?? tests/test_t11_transfer.py"
+  ]
+}

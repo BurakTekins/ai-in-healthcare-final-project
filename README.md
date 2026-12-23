@@ -417,6 +417,192 @@ manifest. The [matched results](results/rl_scratch/t09_vs_pid.csv)
 summarize the same 600 patient-scenario pairs for both methods. The
 full 30-patient T05 experiment and PID-MA remain separate.
 
+## T10 RL-MA
+
+T10 uses [T04 meal boluses](docs/t04_basal_bolus.md), T08 online
+training and checkpoint recovery, and T06 evaluation. The
+[decision record](docs/decisions.md#t10-rl-ma-training-and-evaluation--2026-12-22)
+describes timing, scaling and the reduced 100-epoch budget.
+
+Use the T08 CUDA environment for training. With authorization for the
+six runs, start one queue from the repository root. The queue waits for
+the T09 training log to show all nine patients completed successfully
+on the matching repeat and epoch budget. It stops on failure and refuses
+to overwrite an existing T10 batch log.
+
+```sh
+export UV_PROJECT_ENVIRONMENT=.tools/t08-gpu
+export CUBLAS_WORKSPACE_CONFIG=:4096:8
+export OMP_NUM_THREADS=4
+uv run --no-sync --env-file .env python -m scripts.t10_queue --wait-for results/rl_scratch/training_runs.csv
+```
+
+Read patient and run IDs in `results/t10/training_runs.csv`. Each run
+writes metadata and events to `results/t10/RUN_ID/`, then publishes
+`metrics.csv` and `selection.json` at completion. The corresponding
+`checkpoints/t10/RUN_ID/` holds replay checkpoints and the selected
+D006 policy in `selected.pt`. Keep the code and environment unchanged
+during training. To recover one interrupted patient, use the same GPU
+environment and replace RUN_ID with its recorded ID.
+
+```sh
+uv run --no-sync --env-file .env python -m scripts.t10_queue --resume RUN_ID
+```
+
+For an authorized full evaluation, return to the locked CPU environment.
+Each run uses 100 ten-day test rollouts and writes to
+`results/rl_ma/PATIENT/seed0/`. Compare with BB and PID-MA on matching
+patients and test seeds. Keep failed runs and report them separately.
+
+```sh
+unset UV_PROJECT_ENVIRONMENT CUBLAS_WORKSPACE_CONFIG OMP_NUM_THREADS
+uv run --locked --env-file .env python -m scripts.t10_queue --evaluate RUN_ID
+```
+
+### T10 seed recovery for the active repeat-0 batch
+
+The December 22 batch runs all #002 targets before #003, in age-group
+order within each set. Its launching shell records the original process
+exit code in `runs/t10/queue_after_t09.exit` after the process exits.
+The separate `t10_seed_recovery` tmux session watches this marker.
+The watcher is specific to that batch and requires the same T08 GPU
+environment and unchanged code. Never run a second training queue on
+these directories. Monitor `runs/t10/recovery.log` and
+`results/t10/training_runs.csv`.
+
+The watcher uses `python -m scripts.t10_recovery --watch` under the
+same uv GPU command as training. It holds an exclusive process lock
+and polls every three seconds. A successful original batch needs no
+recovery. Only a matching D009 training exhaustion event, failed CSV
+record and original exit code 1 permit handoff. Other errors need
+inspection. A read-only restore check is available with
+`python -m scripts.t10_recovery --check RUN_ID`.
+
+The [allocation record](docs/decisions.md#d009-t10-training-exhaustion-recovery--2026-12-22)
+describes the new streams. The watcher writes a separate run ending in
+`_continued`, preserves original checkpoints and starts untouched patients
+in their normal blocks. Use the completed continuation for evaluation.
+The ordinary T10 resume command expects an original seed block and
+must not be used on supplemental runs.
+
+### T10 matched evaluation
+
+See the [six-target results](results/rl_ma/README.md) and
+[protocol notes](docs/decisions.md#t10-matched-evaluation-and-pid-ma-subset--2026-12-23).
+Use the locked CPU environment. The training checkpoints are local.
+For an authorized fresh experiment use a separate output checkout and
+keep all existing attempts. The following commands reproduce the six-target
+cohort comparison from the completed T10 runs.
+
+```sh
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+uv run --locked --env-file .env python -m scripts.t10_pid_ma --run --workers 12
+for patient in child#002 child#003 adolescent#002 adolescent#003 adult#002 adult#003
+do
+    uv run --locked --env-file .env python -m scripts.evaluate --method bb --patient "$patient" --workers 8
+    uv run --locked --env-file .env python -m scripts.evaluate --method pid_ma --patient "$patient" --workers 8 --gains-file results/pid_ma_gains.csv
+done
+```
+
+For each completed run in `results/t10/training_runs.csv` use its
+RUN_ID in the T10 evaluation command above. The recorded CPU run used
+eight workers per patient through `src.t10.evaluate_selected`. Inspect
+failed manifests before reporting. The audit retains all complete
+finite traces with documented D011 undershoots. Incomplete or unrelated
+failures block publication.
+
+```sh
+uv run --locked --env-file .env python -m scripts.t10_report
+```
+
+The report requires raw T06 CSVs, local trained policies and their
+original checkpoints. The published tables can be inspected without
+those local artifacts.
+
+## T11 transfer learning
+
+Use [the T11 notebook](notebooks/t11_colab.ipynb) with the matching
+private ZIP. The six D010 targets use 50 epochs and repeat 0. Keep
+the [execution notes](docs/decisions.md#t11-transfer-learning) with
+the results. No T10 files are needed.
+
+### Build the private input package
+
+Place the three T09 `*_001_transfer.pt` exports in `checkpoints/t09/`.
+Use the recorded T09 revision in `config/t11.yaml` and the clean pinned
+vendor checkout. Keep checkpoints out of Git. The package contains
+the project and upstream shallow Git snapshots, the current training
+code, tests, lockfile, public environment template and three model
+exports. The package includes no local environment file or Git remotes.
+Build once and reuse the same archive for the entire experiment.
+
+```sh
+uv run --locked --env-file .env python -m scripts.t11_train
+uv run --locked --env-file .env python -m scripts.t11_package runs/t11_colab.zip
+```
+
+### Run on a Colab GPU
+
+1. Open the notebook in a GPU runtime. Mount your private Drive and
+   upload the ZIP when prompted. Check the printed SHA256. Reserve
+   at least 6 GB of Drive space and enough runtime disk for CUDA.
+2. Run the environment and test cell. It uses Python 3.12 and the
+   isolated T08 GPU setup. Stop on any error.
+3. With training authorization, set `RUN_TRAINING = True` and run the
+   last cell. The first two epochs on child#002 count toward its 50.
+   The queue resumes that run and trains the other five in order.
+4. Keep a single writer. On disconnect, reopen the notebook with
+   the same archive, mounted Drive and matching hardware and runtime.
+   Repeat the setup and launch cells. The last complete checkpoint
+   restores replay, optimizer, networks, counters and RNG. A different
+   driver, GPU, software version, source hash or schedule blocks resume.
+   Preserve any interrupted run. Never mix checkpoints from two runs.
+
+### Evaluate locally
+
+Download the T11 folder from Drive with both `checkpoints/t11/` and
+`results/t11/` intact. Run from the T11 checkout in the locked CPU
+environment. The T09 path must contain its original T08 checkpoints,
+checkpoint plan and matched RL-Scratch and PID reports. Full evaluation
+requires separate authorization.
+
+```sh
+uv run --locked --env-file .env python -m scripts.t11_evaluate \
+  --store /path/to/T11 --t09 /path/to/t09-checkout --workers 8 --run
+```
+
+The selected T06 runs go to `results/rl_trans/`. Other evaluation
+points go to `results/t11_points/`. Preserve failed T06 directories.
+The matched summaries are `results/rl_trans_by_epoch.csv` and
+`results/t11_matched_rollouts.csv`. Keep the original T09 reports
+alongside these files for the selected scratch comparison.
+
+### December 23 local T11 continuation
+
+The one-time `scripts.t11_import` command takes the original December 23
+Drive ZIP as its positional argument. Run it only in the matching clean
+output layout with the recorded CUDA environment. It refuses existing
+T11 output and cache directories. The import has already been performed
+for the active run. Keep the original archive and
+`results/t11/child#003/migration.json` with its history.
+
+Run individual remaining targets with `scripts.t11_train --run --patient`
+under the T08 GPU setup. The local order starts with child#003, then
+adolescent#002, adolescent#003, adult#002 and adult#003. Exclude the
+finished T4 child#002 from the training queue. The combined results
+and checkpoints are under the T11 checkout, so local evaluation uses
+that checkout as its store. Avoid concurrent writers.
+
+### T11 results
+
+See the [six-target comparison](results/rl_trans/README.md) for the
+selected policies, failure counts and Figure 6 inputs. The released
+T09 reference rows are in [the scratch table](results/rl_scratch/t09_rollouts.csv).
+Use the exported tables for downstream analysis. Regenerating them with
+the evaluation command requires the original checkpoints and raw traces.
+The command reuses existing evaluation directories and launches missing
+groups, so verify the input store before running it.
+
 ## T12 statistics and results tables
 
 `src/tables.py` builds our Table 1 from the per-rollout results and runs the

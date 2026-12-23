@@ -699,6 +699,170 @@ CSV field order for negative traces. Its files remain under
 `results/t09_pid_columns_interrupted`. Start all six searches afresh
 with fixed field order and retain the full validation tables separately.
 
+## T10 RL-MA training and evaluation — 2026-12-22
+
+The task owner approved starting T10 after successful T09 training.
+Match T09's reduced budget of 100 epochs on repeat 0 because of the
+[GPU time estimate](compute_estimate.md). Use the six D010 targets only.
+Train each model from scratch. No source weights or test results enter
+training. Keep the full D008 step counts and the D006 selection rule.
+Report the shorter training horizon when comparing with the paper.
+
+[Fox et al., section 4](https://proceedings.mlr.press/v126/fox20a/fox20a.pdf)
+describes RL-MA as RL-Scratch with automatic meal boluses. Use the signed
+T04 ManualBBController meal term shared with PID-MA. The other released
+implementation, residual_bolus, handles cooldown and split meals
+differently. It stays disabled. See the [T04 limitations](t04_basal_bolus.md)
+for repeated low-limit reductions on split meals.
+
+For each five-minute step, preview exactly those five minutes of the
+scenario on a copy, use current CGM, and advance the correction cooldown
+once, including steps without a meal. Reset the cooldown with the episode.
+Negative policy outputs contribute zero insulin under D003. Add the signed
+meal term in dose units, floor the sum at zero, and let the pump quantize
+and bound delivery. Do not add a second basal dose. On the training path
+convert the bolus to the input scale of the T08 environment. Replay stores
+the original policy action. The GRU observes the same CGM and delivered
+insulin history as RL-Scratch. Validation and T06 use the deterministic
+action with the same T04 bolus and exact announcements. The full evaluation
+uses the D009 test pairs shared with BB and PID-MA.
+
+## D009 T10 training exhaustion recovery — 2026-12-22
+
+The task owner requested automatic recovery from seed exhaustion during
+the six-target T10 repeat-0 batch. Keep each original block unchanged
+until the simulator guard rejects a training reset. This exception is
+exclusive to RL-MA at 100 epochs. It does not apply to T11. The prior
+T09 allocation ends at 3,120,982.
+
+Reserve six training-only intervals from 4,000,000 through 7,599,999.
+The [recovery plan](../config/t10_recovery.json) fixes the original batch
+order. For zero-based position i, start at 4,000,000 + 600,000 × i
+and end at start + 599,999 inclusive. The initial counter occupies
+index zero. Even 100 × (5,760 + 1) resets plus the last sensor fit.
+For adolescent#002 the first supplemental scenario and sensor are
+4,600,001 and 4,600,002. Unused intervals remain reserved.
+
+Retain the failed parent, discard partial-epoch updates and restore the
+last complete replay, networks, optimizers, RNG, counters and path length.
+Start the next full epoch from the new training counter, with a fresh
+meal cooldown as in normal T10 epoch resets. The new random stream changes
+the subsequent trajectory. Preserve validation pairs by absolute epoch,
+unchanged test seeds, the 100-epoch budget and D006 over the full history.
+Report each continuation alongside its failed parent as one repeat.
+A validation failure flag alone never changes the allocation.
+
+## T10 matched evaluation and PID-MA subset — 2026-12-23
+
+The task owner authorized PID-MA tuning for the six D010 targets to
+complete the T10 comparison. This is repeat 0 only. The separate T05
+30-patient experiment remains outside this run. Preserve the T09 PID
+table. The T10 command records its frozen PID-MA selections in
+`results/pid_ma_gains.csv` for use with T06's explicit gains input.
+
+Use the D015 controller, 140 mg/dL setpoint, basal, T04 meal handling,
+initial grid and T05 refinement. Evaluate all 277 candidates per patient
+on the same three validation scenarios for ten days each. Take the median
+of rollout mean risks. Read parallel results in grid order and keep the
+first best score on ties. Keep failed trajectories, apply T08's constant
+parameter cache and use its D011 finite-undershoot path. All six gain
+selections must be frozen before PID-MA testing.
+
+Evaluate BB, RL-MA and PID-MA on the same 100 D009 test pairs per target
+with meal announcements enabled. No test observation enters selection.
+The T10 report checks both seeds, controller settings, D006 exports,
+PID-MA gains and complete raw horizons. T06 retains failed manifests
+and partial summaries. As in T09, allow only the specific T03 rejection
+of finite negative glucose with a matching sidecar, full step sequence
+and D012 failure counted. Stop on nonfinite samples or unrelated errors.
+
+For project section 8, pool the six targets' 600 rollout means per arm
+and run SciPy's two-sided Mood median test separately against BB and
+PID-MA. Use the default tie handling and continuity correction. Report
+the mean difference in hypoglycemic time as percentage points. These
+nominal tests do not account for dependence within a patient or exploit
+matching. The core subset and single reduced-budget repeat limit
+generalization.
+
+The T10 training run on adolescent#002 exhausted the original block
+during epoch 80. The continuation restored 79 complete epochs and
+finished epochs 80–100 using the recorded T10 extension. The released
+selection for that patient was epoch 55. The original failed run
+and the continuation belong to the same repeat.
+
+## T11 transfer learning
+
+Implementation notes for D006, D008, D009, D010 and D012. Use the
+T09 release selections at epochs 66 (child), 68 (adolescent) and 94
+(adult). These are from the 100-epoch repeat-0 runs. The T09 export
+revision and checksums are in `config/t11.yaml`. Each #001 source
+initializes only its own #002 and #003 targets. No test data enters
+training or selection.
+
+Match the pinned `bgp/rl/rlkit_platform.py` warm start. Load policy,
+Q and V weights. Pinned SAC constructs its target by copying V after
+loading. Recreate that copy instead of restoring the source target
+network. The exports omit replay. Target replay, optimizers, entropy
+parameter and counters start fresh. Epoch zero is the source policy
+before any target updates. It is excluded from D006 selection.
+
+Follow the project transfer reward for all 50 epochs. Keep resets,
+omit the training terminal penalty and add 100 to each training reward.
+The upstream launcher retains default reward settings, so the T11
+adapter explicitly applies D012. Validation and testing use unbiased
+negative Magni risk. Keep 5,760 and 2,880 training and validation
+steps per epoch. Use T08 seed guards with no supplemental allocation.
+A capacity error stops the run and preserves earlier checkpoints.
+
+Evaluate transfer at 0, 5, 10, 25 and 50 epochs plus the validation
+selection. Reuse an identical point once. Compare scratch at 5, 10,
+25 and 50 using T09 checkpoints. Scratch has no archived epoch-zero
+policy. Keep the separately selected T09 result as the reference.
+Use 100 matched ten-day T06 rollouts per target and point. Preserve
+failed T06 status and count full finite undershoots via the T08 D011
+path. For Figure 6 count strict wins against each patient's median PID
+risk over its paired test set. Report pooled risk and failure rate.
+The team has not fixed the tolerance for risk closeness. Do not infer
+a pass threshold from the example in TASKS.md.
+
+## T11 Colab interruption and local continuation — 2026-12-23
+
+The Colab quota interrupted the T4 batch after child#002 completed 50
+epochs and child#003 completed 21. The task owner approved continuing
+the remaining 229 epochs on the local RTX 4070 Laptop GPU. The imported
+ZIP SHA256 is 3ab8456bc0e622c1e1d9875c4dd135db30b4ede4584456643ab2b158f519a604.
+Preserve the original archive and the complete child#002 run.
+
+For child#003, retain the first 21 epochs as the T4 prefix. The local
+resume copies carry the destination runtime metadata. The original
+metadata, parent file hashes and epoch boundary are in migration.json.
+The importer checks the source, training revision, configuration,
+software and seeds, allowing only the recorded GPU, driver, Linux
+platform and Python 3.12 patch change. Verify all saved training state
+against the original before restoring. The first local epoch is 22.
+The new GPU may produce a different numerical trajectory after the
+boundary. Count the continuation as one repeat and retain all validation
+outcomes. The four remaining targets start from their T09 source models.
+No patient restarts from epoch zero after partial training.
+
+## T11 evaluation audit — 2026-12-23
+
+The CPU evaluation used eight workers and 59 distinct groups. T06 kept
+its failed manifests, including ten groups whose partial summary only
+contained a header. Concatenating those empty frames with recovered
+rows changed the rollout ID dtype and stopped the first report build.
+All 5,900 test pairs matched the T09 PID reference by patient, repeat,
+rollout ID, scenario seed and sensor seed. For empty summaries use the
+recovered numeric rows directly. Keep strict pairing and duplicate checks.
+Rebuilding from the saved files required no additional simulations.
+The published manifests use relative checkpoint paths. Local backups
+preserve the originals and all 59 checkpoint digests were verified.
+
+The notebook now sets the Agg plotting backend before running the
+isolated environment, matching the manual fix in the Colab session.
+A separate timing probe used CUDA inference. All reported test groups
+used the CPU protocol. No timing probe entered the analysis.
+
 ## T12 table assembly and significance tests — 2026-12-23
 
 Implementation record for T12 under D011 and D012. No formula, threshold,

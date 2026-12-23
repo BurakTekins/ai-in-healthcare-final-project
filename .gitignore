@@ -235,3 +235,9 @@ __marimo__/
 
 # Local T08 event logs (keep summary metrics in Git)
 /results/t08/*/attempts.jsonl
+
+# T10 event logs stay local alongside the T08 logs.
+/results/t10/*/attempts.jsonl
+
+# T11 local event and replay logs
+/results/t11/*/attempts.jsonl
