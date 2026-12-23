@@ -1,0 +1,6 @@
+# D013 evaluation-only extension; budgets come from evaluation.yaml.
+carbohydrate_multiplier: 1.20
+checkpoint_plan: results/rl_scratch/checkpoint_plan.json
+example_patient: "child#002"
+example_rollout: 0
+example_day: 0

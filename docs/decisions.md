@@ -961,3 +961,27 @@ against the paper's 97%, falling to 43.5% under transfer against its 39.2%.
 No threshold or metric was adjusted to reach this verdict, and the unrun
 30-patient protocols are reported as unrun rather than approximated from the
 six-patient cohort.
+
+## T16 paired extension implementation — 2026-12-23
+
+Implementation record under D009–D013; no scientific decision, formula,
+threshold, checkpoint selection or training setting changed. The separate
+T16 adapter scales each consumed scenario action once and keeps both full
+T06-format trajectories. It uses T06's frozen-policy loader and test-seed
+allocator, and the T08 D011 helper to retain finite simulator undershoots.
+Raw failure minima and negative counts remain visible. Initial states,
+consumed meal ratios, timestamps and horizons are checked before reporting.
+
+The six committed released T09 selections determine the inputs. Matching
+original T09 raw baselines may be reused after protocol and provenance
+checks; otherwise the baseline is simulated again. New results and frozen
+input copies live in a separate output directory. Failed or incomplete
+pairs block publication of a complete cohort. Patient summaries retain
+D011 median rollout risk and mean glucose/time percentages. Differences
+are increased minus baseline, with time changes in percentage points.
+The predetermined example is child#002, rollout 0, first 24 hours, and is
+labelled as an example. See [T16 notes](t16_extension.md).
+
+Implementation checks use temporary synthetic fixtures and a small real
+simulator compatibility check. The frozen T09 policy files are absent
+locally. No full T16 experiment or measured extension outcome is claimed.

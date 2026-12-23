@@ -640,3 +640,30 @@ This writes `figures/fig2_risk_no_ma.png`, `fig3_risk_ma.png`,
 
 The claim-by-claim replication analysis, the section 8 verdict and the full
 list of deviations are in [comparison.md](docs/comparison.md).
+
+## T16 carbohydrate extension
+
+T16 evaluates the six frozen T09 RL-Scratch target models with the original
+meals and with 20% more carbohydrates, using matched test seeds and unchanged
+model weights. It writes a separate paired table, time-in-range chart and
+predetermined 24-hour example. See [the T16 protocol](docs/t16_extension.md)
+for input validation, aggregation, baseline reuse and execution limits.
+
+Preview without running simulations; verify model files when available:
+
+```sh
+uv run --locked --env-file .env python -m scripts.t16_evaluate
+uv run --locked --env-file .env python -m scripts.t16_evaluate --check-inputs
+```
+
+With full-experiment authorization and the six `checkpoints/t09/` policy
+exports in place, run once with a new output directory:
+
+```sh
+uv run --locked --env-file .env python -m scripts.t16_evaluate \
+  --run --workers 4 --output-dir results/t16
+```
+
+Use `--store` to read checkpoints and original raw baselines from another
+checkout. Existing results and failed attempts are preserved. The full
+T16 experiment has not been run during implementation.
