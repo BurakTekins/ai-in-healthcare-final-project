@@ -86,7 +86,7 @@ Train RL-Scratch on all nine. Use each source only for transfer within its age g
 
 ## D013 — Increase meal carbohydrates by 20% at evaluation
 
-Approved 2026-12-18 · T16 · Owner unassigned
+Approved 2026-12-18 · T16 · Owner Arda · Tested by Emirhan Kara
 
 This replaces the earlier D013 proposal on missed meal announcements. We chose a single input change so the team can measure how a trained policy responds to higher carbohydrate intake without retraining.
 
