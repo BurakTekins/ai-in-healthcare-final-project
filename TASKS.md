@@ -310,7 +310,8 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 
 ## T15: Presentation (Core)
 
-- **Owner:** Arda
+- **Owner:** Yekta
+- **Branch:** `task/t15-presentation`
 - **Goal:** A short presentation of the project.
 - **Depends on:** T13, T14.
 - **What to do:** Problem and motivation, the paper's method, what we replicated, our main table and 2–3 key figures, where we agree and differ, the extension and its measured effect, lessons learned.
