@@ -1,8 +1,8 @@
 # T16: 20% more meal carbohydrates
 
 T16 measures an evaluation-only input change under D013. It is separate
-from replication tasks T01–T13 and requires no retraining. The user assigned
-T16 to Arda for this branch; the historical task owner in TASKS.md is unchanged.
+from replication tasks T01–T13 and requires no retraining. Arda owns T16 and
+wrote this code. Emirhan Kara, who holds the T09 checkpoints, tested it.
 
 ## Inputs and protocol
 

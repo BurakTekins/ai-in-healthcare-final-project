@@ -321,7 +321,9 @@ These keep the tasks independent. Changing them needs the whole team's agreement
 
 ## T16: Evaluate a 20% increase in meal carbohydrates (Core)
 
-- **Owner:** Shervin
+- **Owner:** Arda
+- **Tester:** Emirhan Kara (ran the code with the T09 checkpoints)
+- **Branch:** `task/t16`
 - **Goal:** Measure how the same trained RL-Scratch policy performs when meals contain 20% more carbohydrates.
 - **Depends on:** T13, the T09 checkpoints, the T02 meal generator and the T06 evaluation harness.
 - **What to do:**
